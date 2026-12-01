@@ -118,6 +118,14 @@ const sortProducts = (list, sortBy) => {
   }
 };
 
+// Turns the text of a price box into a number, or null when it is empty or
+// not a valid non-negative amount.
+const parsePriceInput = (value) => {
+  if (String(value).trim() === "") return null;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount >= 0 ? amount : null;
+};
+
 const formatPrice = (price) => {
   const amount = Number(price);
 
@@ -144,6 +152,8 @@ const ProductsPage = () => {
   const [products, setProducts] = useState([]);
   const [searchText, setSearchText] = useState(initialSearch);
   const [sortBy, setSortBy] = useState("relevance");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -223,6 +233,8 @@ const ProductsPage = () => {
   // Category filtering is already handled by the backend.
   const filteredProducts = useMemo(() => {
     const query = searchText.trim().toLowerCase();
+    const min = parsePriceInput(minPrice);
+    const max = parsePriceInput(maxPrice);
 
     const matching = products.filter((product) => {
       const name = getProductName(product).toLowerCase();
@@ -240,11 +252,15 @@ const ProductsPage = () => {
         productCategory.includes(query) ||
         parentCategory.includes(query);
 
-      return matchesSearch;
+      const price = getSellingPrice(product);
+      const matchesPrice =
+        (min === null || price >= min) && (max === null || price <= max);
+
+      return matchesSearch && matchesPrice;
     });
 
     return sortProducts(matching, sortBy);
-  }, [products, searchText, sortBy]);
+  }, [products, searchText, sortBy, minPrice, maxPrice]);
 
   const handleCategoryChange = (category) => {
     const params = new URLSearchParams(searchParams);
@@ -269,6 +285,8 @@ const ProductsPage = () => {
   const handleClearFilters = () => {
     setSearchText("");
     setSortBy("relevance");
+    setMinPrice("");
+    setMaxPrice("");
     setSearchParams({});
   };
 
@@ -436,6 +454,58 @@ const ProductsPage = () => {
             }}
           />
         </Paper>
+
+        {/* Price range filter */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 1.5,
+            mb: 3,
+          }}
+        >
+          <Typography
+            sx={{ color: COLORS.text, fontSize: 14, fontWeight: 700 }}
+          >
+            Price
+          </Typography>
+
+          <TextField
+            size="small"
+            type="number"
+            label="Min (₹)"
+            value={minPrice}
+            onChange={(event) => setMinPrice(event.target.value)}
+            slotProps={{ htmlInput: { min: 0 } }}
+            sx={{ width: 130, bgcolor: "#FFFFFF" }}
+          />
+
+          <Typography sx={{ color: COLORS.muted }}>to</Typography>
+
+          <TextField
+            size="small"
+            type="number"
+            label="Max (₹)"
+            value={maxPrice}
+            onChange={(event) => setMaxPrice(event.target.value)}
+            slotProps={{ htmlInput: { min: 0 } }}
+            sx={{ width: 130, bgcolor: "#FFFFFF" }}
+          />
+
+          {(minPrice !== "" || maxPrice !== "") && (
+            <Button
+              size="small"
+              onClick={() => {
+                setMinPrice("");
+                setMaxPrice("");
+              }}
+              sx={{ color: COLORS.teal, textTransform: "none", fontWeight: 700 }}
+            >
+              Reset price
+            </Button>
+          )}
+        </Box>
 
         {/* Category filters */}
         {categories.length > 0 && (
