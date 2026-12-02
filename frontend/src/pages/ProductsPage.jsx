@@ -13,6 +13,7 @@ import {
   Grid,
   InputAdornment,
   MenuItem,
+  Pagination,
   Paper,
   TextField,
   Typography,
@@ -80,6 +81,8 @@ const getProductImage = (product) => {
 
   return `${API_URL}${image.startsWith("/") ? "" : "/"}${image}`;
 };
+
+const PAGE_SIZE = 12;
 
 // Sorting options for the product list. "relevance" keeps the API order.
 const SORT_OPTIONS = [
@@ -154,6 +157,9 @@ const ProductsPage = () => {
   const [sortBy, setSortBy] = useState("relevance");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  // The page belongs to the filter combination it was chosen under, so any
+  // change to search, sort, price or category starts again from page 1.
+  const [pageState, setPageState] = useState({ key: "", page: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -261,6 +267,28 @@ const ProductsPage = () => {
 
     return sortProducts(matching, sortBy);
   }, [products, searchText, sortBy, minPrice, maxPrice]);
+
+  const filterKey = [
+    searchText,
+    sortBy,
+    minPrice,
+    maxPrice,
+    selectedCategory,
+  ].join("|");
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const currentPage = Math.min(
+    pageState.key === filterKey ? pageState.page : 1,
+    totalPages,
+  );
+  const visibleProducts = filteredProducts.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  const handlePageChange = (_event, page) => {
+    setPageState({ key: filterKey, page });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleCategoryChange = (category) => {
     const params = new URLSearchParams(searchParams);
@@ -605,7 +633,7 @@ const ProductsPage = () => {
 
         {/* Product cards */}
         <Grid container spacing={2.5}>
-          {filteredProducts.map((product) => {
+          {visibleProducts.map((product) => {
             const price = Number(product.price ?? product.sellingPrice ?? 0);
 
             const mrp = Number(product.mrp ?? product.originalPrice ?? price);
@@ -792,6 +820,17 @@ const ProductsPage = () => {
             );
           })}
         </Grid>
+
+        {totalPages > 1 && (
+          <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+            <Pagination
+              count={totalPages}
+              page={currentPage}
+              onChange={handlePageChange}
+              shape="rounded"
+            />
+          </Box>
+        )}
       </Box>
     </Box>
   );
