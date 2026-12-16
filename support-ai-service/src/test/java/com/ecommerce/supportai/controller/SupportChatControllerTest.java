@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -29,9 +30,10 @@ class SupportChatControllerTest {
 
     @Test
     void returnsTheAssistantReply() throws Exception {
-        when(chatService.reply("Where is my order?")).thenReturn("Please share your order ID.");
+        when(chatService.reply(7L, "Where is my order?")).thenReturn("Please share your order ID.");
 
         mvc.perform(post("/api/support/chat")
+                        .header("X-User-Id", "7")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\"Where is my order?\"}"))
                 .andExpect(status().isOk())
@@ -41,6 +43,7 @@ class SupportChatControllerTest {
     @Test
     void rejectsBlankMessages() throws Exception {
         mvc.perform(post("/api/support/chat")
+                        .header("X-User-Id", "7")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\"  \"}"))
                 .andExpect(status().isBadRequest())
@@ -49,9 +52,10 @@ class SupportChatControllerTest {
 
     @Test
     void reportsServiceUnavailableWhenTheModelFails() throws Exception {
-        when(chatService.reply(anyString())).thenThrow(new AiUnavailableException("down", new RuntimeException()));
+        when(chatService.reply(anyLong(), anyString())).thenThrow(new AiUnavailableException("down", new RuntimeException()));
 
         mvc.perform(post("/api/support/chat")
+                        .header("X-User-Id", "7")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\"hi\"}"))
                 .andExpect(status().isServiceUnavailable());

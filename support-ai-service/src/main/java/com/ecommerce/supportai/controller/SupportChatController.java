@@ -6,6 +6,7 @@ import com.ecommerce.supportai.service.SupportChatService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,7 +22,9 @@ public class SupportChatController {
     }
 
     @PostMapping("/chat")
-    public ResponseEntity<ChatResponse> chat(@RequestBody @Valid ChatRequest request) {
-        return ResponseEntity.ok(new ChatResponse(chatService.reply(request.message())));
+    public ResponseEntity<ChatResponse> chat(
+            @RequestHeader("X-User-Id") Long userId,
+            @RequestBody @Valid ChatRequest request) {
+        return ResponseEntity.ok(new ChatResponse(chatService.reply(userId, request.message())));
     }
 }
