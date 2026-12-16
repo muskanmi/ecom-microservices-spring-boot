@@ -46,6 +46,8 @@ flowchart LR
 Signed-in customers get a floating chat button (bottom right of every page) that talks to
 `support-ai-service`, which uses Spring AI with Google Gemini. To enable it, put a free key from
 https://aistudio.google.com/apikey into `support-ai-service/.env` as `GOOGLE_API_KEY=...` and start the service.
+The assistant remembers the conversation and uses tools to read the customer's own orders from `order-service`
+(status, payment status, tracking), so start `order-service` too.
 
 ## Services and ports
 
