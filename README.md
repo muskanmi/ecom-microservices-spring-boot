@@ -43,11 +43,39 @@ flowchart LR
 
 ## AI support assistant
 
-Signed-in customers get a floating chat button (bottom right of every page) that talks to
-`support-ai-service`, which uses Spring AI with Google Gemini. To enable it, put a free key from
-https://aistudio.google.com/apikey into `support-ai-service/.env` as `GOOGLE_API_KEY=...` and start the service.
-The assistant remembers the conversation and uses tools to read the customer's own orders from `order-service`
-(status, payment status, tracking), so start `order-service` too.
+Signed-in customers get a big, draggable chat button on every page. It talks to `support-ai-service`
+(Spring Boot 3.5, Spring AI 1.1, Google Gemini).
+
+```mermaid
+flowchart LR
+    UI[Chat widget] --> GW[API Gateway]
+    GW --> AI[support-ai-service]
+    AI -->|ChatClient + tools| LLM[Gemini]
+    AI -->|orders, cart, coupons| ORD[order-service]
+    AI -->|products| CAT[catalog-service]
+    AI -->|vector search| KB[(Help articles)]
+    AI -->|history| DB[(MySQL)]
+```
+
+| Capability | How it works |
+| --- | --- |
+| Real order answers | Tool calling: `getMyOrders`, `getOrderStatus` read the customer's own orders from order-service |
+| Product help | `searchProducts`, `getProductDetails` search the catalogue (in stock, cheapest first) |
+| Cart and offers | `getMyCart` (totals computed in Java, not by the model), `getAvailableCoupons` |
+| Policy questions (RAG) | Help articles in `src/main/resources/knowledge/*.md` are split into sections, embedded with Gemini and searched by meaning; the answer names its source article |
+| Human approval | `requestOrderCancellation` only creates a confirm card. The order is cancelled when the customer presses Confirm (single use, 10 minute expiry, only for the same customer) |
+| Memory | Every message is saved in MySQL (`support_chat_log`); the model sees the last 20 messages, and history reloads in the widget |
+| Safety | The customer id comes from the gateway's `X-User-Id`, never from the model, so one customer cannot read another's data |
+
+**Run it locally**
+1. Get a free key at https://aistudio.google.com/apikey and put `GOOGLE_API_KEY=...` in `support-ai-service/.env`
+   (it is git-ignored).
+2. Set `DB_USERNAME` and `DB_PASSWORD` like for the other services (the database `support_ai_db` is created
+   automatically).
+3. Start `order-service`, `catalog-service`, `api-gateway`, then `support-ai-service`
+   (`mvn spring-boot:run`) and the customer frontend.
+
+The help articles in `knowledge/` are sample policies; edit them to match your business.
 
 ## Services and ports
 
@@ -60,7 +88,7 @@ The assistant remembers the conversation and uses tools to read the customer's o
 | payment-service | 8085 | `payment_db` | `/api/payments/**` |
 | notification-service | 8086 | `notification_service_db` | not routed |
 | seller-admin-service | 8087 | `seller_admin_db` | `/api/seller/**` |
-| support-ai-service | 8088 | none yet | `/api/support/**` |
+| support-ai-service | 8088 | `support_ai_db` | `/api/support/**` |
 
 | UI | Port |
 |---|---|

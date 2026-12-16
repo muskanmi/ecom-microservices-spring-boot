@@ -19,3 +19,9 @@ export const answerSupportAction = (actionId, decision, token) =>
     {},
     { headers: { Authorization: `Bearer ${token}` } },
   );
+
+export const loadSupportHistory = (token) =>
+  supportApi.get("/history", { headers: { Authorization: `Bearer ${token}` } });
+
+export const clearSupportHistory = (token) =>
+  supportApi.delete("/history", { headers: { Authorization: `Bearer ${token}` } });
