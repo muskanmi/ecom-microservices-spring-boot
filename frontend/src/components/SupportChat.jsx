@@ -25,6 +25,16 @@ const WELCOME = {
   text: "Hi! I'm the SmartCart assistant. Ask me about orders, returns, refunds or payments.",
 };
 
+/** Shows **bold** text from the assistant as bold instead of literal asterisks. */
+const renderText = (text) =>
+  text.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+      <strong key={index}>{part.slice(2, -2)}</strong>
+    ) : (
+      part
+    ),
+  );
+
 /** Floating AI support chat for signed-in customers. */
 const SupportChat = () => {
   const { token } = useAuth();
@@ -158,7 +168,7 @@ const SupportChat = () => {
                   boxShadow: m.role === "user" ? 0 : 1,
                 }}
               >
-                <Typography variant="body2">{m.text}</Typography>
+                <Typography variant="body2">{renderText(m.text)}</Typography>
               </Box>
             ))}
 
