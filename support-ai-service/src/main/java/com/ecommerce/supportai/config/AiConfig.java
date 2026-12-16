@@ -1,5 +1,6 @@
 package com.ecommerce.supportai.config;
 
+import com.ecommerce.supportai.history.DatabaseChatMemoryRepository;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;

@@ -13,7 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 /** Starts the whole application (with a dummy API key) to prove every bean is wired correctly. */
 @SpringBootTest(properties = {
         "spring.ai.google.genai.api-key=test-key",
-        "spring.ai.google.genai.embedding.api-key=test-key"
+        "spring.ai.google.genai.embedding.api-key=test-key",
+        "spring.datasource.url=jdbc:h2:mem:supportai;DB_CLOSE_DELAY=-1",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.datasource.username=sa",
+        "spring.datasource.password="
 })
 class ApplicationStartsTest {
 
