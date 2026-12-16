@@ -3,7 +3,6 @@ import {
   Box,
   Chip,
   CircularProgress,
-  Fab,
   IconButton,
   InputBase,
   Paper,
@@ -25,6 +24,28 @@ const WELCOME = {
   text: "Hi! I'm the SmartCart assistant. Ask me about orders, returns, refunds or payments.",
 };
 
+const BUTTON_SIZE = 76;
+const POSITION_KEY = "supportChatPosition";
+
+const clampPosition = (x, y) => ({
+  x: Math.min(Math.max(8, x), window.innerWidth - BUTTON_SIZE - 8),
+  y: Math.min(Math.max(8, y), window.innerHeight - BUTTON_SIZE - 8),
+});
+
+const loadPosition = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(POSITION_KEY));
+
+    if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+      return clampPosition(saved.x, saved.y);
+    }
+  } catch {
+    // ignore unreadable saved position
+  }
+
+  return clampPosition(window.innerWidth, window.innerHeight);
+};
+
 /** Shows **bold** text from the assistant as bold instead of literal asterisks. */
 const renderText = (text) =>
   text.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
@@ -43,6 +64,94 @@ const SupportChat = () => {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const endRef = useRef(null);
+  const [position, setPosition] = useState(loadPosition);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef(null);
+
+  // Keep the button on screen when the window is resized.
+  useEffect(() => {
+    const onResize = () => setPosition((current) => clampPosition(current.x, current.y));
+
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const onPointerDown = (event) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: position.x,
+      originY: position.y,
+      moved: false,
+    };
+  };
+
+  const onPointerMove = (event) => {
+    const state = drag.current;
+
+    if (!state) {
+      return;
+    }
+
+    const dx = event.clientX - state.startX;
+    const dy = event.clientY - state.startY;
+
+    if (!state.moved && Math.hypot(dx, dy) < 6) {
+      return;
+    }
+
+    state.moved = true;
+    setDragging(true);
+    setPosition(clampPosition(state.originX + dx, state.originY + dy));
+  };
+
+  const onPointerUp = () => {
+    const state = drag.current;
+
+    drag.current = null;
+    setDragging(false);
+
+    if (!state) {
+      return;
+    }
+
+    if (state.moved) {
+      try {
+        localStorage.setItem(POSITION_KEY, JSON.stringify(position));
+      } catch {
+        // storage can be unavailable; the position just will not be remembered
+      }
+    } else {
+      setOpen((value) => !value);
+    }
+  };
+
+  // The chat window opens next to the button, on whichever side has room.
+  const panelWidth = Math.min(380, window.innerWidth - 16);
+  const panelHeight = Math.min(520, Math.round(window.innerHeight * 0.7));
+  const fitsAbove = position.y - panelHeight - 12 >= 8;
+  const fitsBelow = position.y + BUTTON_SIZE + 12 + panelHeight <= window.innerHeight - 8;
+  const centeredLeft = Math.min(
+    Math.max(8, position.x + BUTTON_SIZE - panelWidth),
+    window.innerWidth - panelWidth - 8,
+  );
+
+  let panelLeft = centeredLeft;
+  let panelTop;
+
+  if (fitsAbove && (position.y > window.innerHeight / 2 || !fitsBelow)) {
+    panelTop = position.y - panelHeight - 12;
+  } else if (fitsBelow) {
+    panelTop = position.y + BUTTON_SIZE + 12;
+  } else {
+    // No room above or below: put the window beside the button.
+    panelTop = Math.min(Math.max(8, position.y), window.innerHeight - panelHeight - 8);
+    panelLeft =
+      position.x - panelWidth - 12 >= 8
+        ? position.x - panelWidth - 12
+        : Math.min(position.x + BUTTON_SIZE + 12, window.innerWidth - panelWidth - 8);
+  }
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -94,10 +203,10 @@ const SupportChat = () => {
           elevation={8}
           sx={{
             position: "fixed",
-            right: { xs: 8, sm: 24 },
-            bottom: { xs: 80, sm: 96 },
-            width: { xs: "calc(100vw - 16px)", sm: 380 },
-            height: { xs: "70vh", sm: 520 },
+            left: panelLeft,
+            top: panelTop,
+            width: panelWidth,
+            height: panelHeight,
             display: "flex",
             flexDirection: "column",
             borderRadius: 3,
@@ -246,19 +355,43 @@ const SupportChat = () => {
         </Paper>
       )}
 
-      <Fab
-        color="primary"
-        aria-label={open ? "Close support chat" : "Open support chat"}
-        onClick={() => setOpen((value) => !value)}
+      <Box
+        role="button"
+        tabIndex={0}
+        aria-label={open ? "Close support chat" : "Open support chat (drag to move)"}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            setOpen((value) => !value);
+          }
+        }}
         sx={{
           position: "fixed",
-          right: { xs: 16, sm: 24 },
-          bottom: { xs: 16, sm: 24 },
+          left: position.x,
+          top: position.y,
+          width: BUTTON_SIZE,
+          height: BUTTON_SIZE,
+          borderRadius: "50%",
+          display: "grid",
+          placeItems: "center",
+          bgcolor: "primary.main",
+          color: "primary.contrastText",
+          boxShadow: dragging ? 12 : 6,
+          cursor: dragging ? "grabbing" : "grab",
+          touchAction: "none",
+          userSelect: "none",
           zIndex: 1300,
+          transform: dragging ? "scale(1.08)" : "scale(1)",
+          transition: dragging ? "none" : "transform 0.15s, box-shadow 0.15s",
+          "&:focus-visible": { outline: "3px solid", outlineColor: "primary.dark" },
         }}
       >
-        {open ? <Close /> : <SmartToyOutlined />}
-      </Fab>
+        {open ? <Close sx={{ fontSize: 38 }} /> : <SmartToyOutlined sx={{ fontSize: 42 }} />}
+      </Box>
     </>
   );
 };
