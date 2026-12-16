@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import SupportChat from "./SupportChat";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import {
@@ -2015,6 +2016,8 @@ const MainLayout = () => {
       <Box component="main" sx={{ flex: 1, width: "100%", minWidth: 0 }}>
         <Outlet />
       </Box>
+
+      <SupportChat />
     </Box>
   );
 };
