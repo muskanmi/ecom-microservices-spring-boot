@@ -17,6 +17,11 @@ public class AiConfig {
     }
 
     @Bean
+    public RestClient catalogRestClient(@Value("${catalog.service.url:http://localhost:8082}") String baseUrl) {
+        return RestClient.builder().baseUrl(baseUrl).build();
+    }
+
+    @Bean
     public RestClient orderRestClient(@Value("${order.service.url:http://localhost:8083}") String baseUrl) {
         return RestClient.builder().baseUrl(baseUrl).build();
     }
