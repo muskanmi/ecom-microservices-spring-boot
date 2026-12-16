@@ -52,6 +52,7 @@ flowchart LR
 | payment-service | 8085 | `payment_db` | `/api/payments/**` |
 | notification-service | 8086 | `notification_service_db` | not routed |
 | seller-admin-service | 8087 | `seller_admin_db` | `/api/seller/**` |
+| support-ai-service | 8088 | none yet | `/api/support/**` |
 
 | UI | Port |
 |---|---|
