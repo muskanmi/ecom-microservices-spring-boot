@@ -41,6 +41,12 @@ flowchart LR
     SE -.Feign.-> OR
 ```
 
+## AI support assistant
+
+Signed-in customers get a floating chat button (bottom right of every page) that talks to
+`support-ai-service`, which uses Spring AI with Google Gemini. To enable it, put a free key from
+https://aistudio.google.com/apikey into `support-ai-service/.env` as `GOOGLE_API_KEY=...` and start the service.
+
 ## Services and ports
 
 | Service | Port | Database | Gateway routes |
