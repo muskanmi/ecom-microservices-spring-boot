@@ -8,6 +8,7 @@ import java.util.List;
 /** The parts of an order the assistant is allowed to see and explain to the customer. */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record OrderSummary(
+        Long id,
         String orderNumber,
         String status,
         String paymentStatus,

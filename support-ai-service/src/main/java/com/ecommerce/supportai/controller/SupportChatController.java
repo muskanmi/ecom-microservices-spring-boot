@@ -25,6 +25,6 @@ public class SupportChatController {
     public ResponseEntity<ChatResponse> chat(
             @RequestHeader("X-User-Id") Long userId,
             @RequestBody @Valid ChatRequest request) {
-        return ResponseEntity.ok(new ChatResponse(chatService.reply(userId, request.message())));
+        return ResponseEntity.ok(chatService.reply(userId, request.message()));
     }
 }

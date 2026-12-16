@@ -1,5 +1,6 @@
 package com.ecommerce.supportai.controller;
 
+import com.ecommerce.supportai.dto.ChatResponse;
 import com.ecommerce.supportai.exception.AiUnavailableException;
 import com.ecommerce.supportai.exception.GlobalExceptionHandler;
 import com.ecommerce.supportai.service.SupportChatService;
@@ -30,7 +31,7 @@ class SupportChatControllerTest {
 
     @Test
     void returnsTheAssistantReply() throws Exception {
-        when(chatService.reply(7L, "Where is my order?")).thenReturn("Please share your order ID.");
+        when(chatService.reply(7L, "Where is my order?")).thenReturn(ChatResponse.of("Please share your order ID."));
 
         mvc.perform(post("/api/support/chat")
                         .header("X-User-Id", "7")

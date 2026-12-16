@@ -1,5 +1,10 @@
 package com.ecommerce.supportai.tool;
 
+import com.ecommerce.supportai.action.ActionCollector;
+import com.ecommerce.supportai.action.ActionType;
+import com.ecommerce.supportai.action.ActionView;
+import com.ecommerce.supportai.action.PendingAction;
+import com.ecommerce.supportai.action.PendingActionStore;
 import com.ecommerce.supportai.client.OrderClient;
 import com.ecommerce.supportai.dto.OrderSummary;
 import org.springframework.ai.chat.model.ToolContext;
@@ -21,9 +26,11 @@ public class OrderTools {
     private static final int MAX_ORDERS = 10;
 
     private final OrderClient orderClient;
+    private final PendingActionStore actionStore;
 
-    public OrderTools(OrderClient orderClient) {
+    public OrderTools(OrderClient orderClient, PendingActionStore actionStore) {
         this.orderClient = orderClient;
+        this.actionStore = actionStore;
     }
 
     @Tool(description = "List the signed-in customer's most recent orders with status, payment status and total. "
@@ -53,6 +60,59 @@ public class OrderTools {
         } catch (RuntimeException e) {
             return "Order information is not available right now.";
         }
+    }
+
+    @Tool(description = "Ask the customer to confirm cancelling one of their orders. This does NOT cancel anything: "
+            + "it shows the customer a Confirm button and the order is cancelled only if they press it. "
+            + "Call it only after the customer clearly says they want to cancel a specific order.")
+    public String requestOrderCancellation(
+            @ToolParam(description = "The order number, for example ORD-48E1865CDCB4") String orderNumber,
+            ToolContext toolContext) {
+        try {
+            String wanted = orderNumber == null ? "" : orderNumber.trim();
+            Long userId = userId(toolContext);
+
+            OrderSummary order = orderClient.listOrders(userId).stream()
+                    .filter(o -> o.orderNumber() != null && o.orderNumber().equalsIgnoreCase(wanted))
+                    .findFirst()
+                    .orElse(null);
+
+            if (order == null) {
+                return "No order with number " + wanted + " was found for this customer.";
+            }
+
+            if (!isCancellable(order)) {
+                return "Order " + order.orderNumber() + " cannot be cancelled because its status is "
+                        + order.status() + " and its payment status is " + order.paymentStatus()
+                        + ". Only orders waiting for payment, or confirmed and paid, can be cancelled. "
+                        + "Offer to connect the customer to a human agent if they still need help.";
+            }
+
+            String description = "PAID".equals(order.paymentStatus())
+                    ? "Your payment will be refunded to your original payment method."
+                    : "No payment has been taken for this order.";
+
+            PendingAction action = actionStore.create(
+                    userId, ActionType.CANCEL_ORDER, order.id(), order.orderNumber(), description);
+
+            ActionCollector collector = (ActionCollector) toolContext.getContext().get(ActionCollector.KEY);
+
+            if (collector != null) {
+                collector.add(order.orderNumber(), new ActionView(action.id(), ActionType.CANCEL_ORDER,
+                        "Cancel order " + order.orderNumber() + "?", description, "Yes, cancel order"));
+            }
+
+            return "A confirmation card is now shown to the customer. The order is NOT cancelled yet. "
+                    + "Tell the customer to press the confirm button to cancel order " + order.orderNumber() + ".";
+        } catch (RuntimeException e) {
+            return "Order information is not available right now.";
+        }
+    }
+
+    /** Only orders waiting for payment, or confirmed and paid, can be cancelled by the customer. */
+    public static boolean isCancellable(OrderSummary order) {
+        return ("PENDING_PAYMENT".equals(order.status()) && "PENDING".equals(order.paymentStatus()))
+                || ("CONFIRMED".equals(order.status()) && "PAID".equals(order.paymentStatus()));
     }
 
     private static Long userId(ToolContext toolContext) {
