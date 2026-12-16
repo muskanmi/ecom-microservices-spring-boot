@@ -1,0 +1,22 @@
+name: Support AI service
+
+on:
+  push:
+    paths: ["support-ai-service/**", ".github/workflows/support-ai.yml"]
+  pull_request:
+    paths: ["support-ai-service/**", ".github/workflows/support-ai.yml"]
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: support-ai-service/pom.xml
+      - run: mvn -B -ntp verify
+        working-directory: support-ai-service
