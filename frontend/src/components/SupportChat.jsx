@@ -9,9 +9,14 @@ import {
   Paper,
   Typography,
 } from "@mui/material";
-import { Close, SmartToyOutlined, Send } from "@mui/icons-material";
+import { Close, DeleteSweepOutlined, SmartToyOutlined, Send } from "@mui/icons-material";
 
-import { answerSupportAction, sendSupportMessage } from "../api/supportApi";
+import {
+  answerSupportAction,
+  clearSupportHistory,
+  loadSupportHistory,
+  sendSupportMessage,
+} from "../api/supportApi";
 import { useAuth } from "../context/AuthContext";
 
 const SUGGESTIONS = [
@@ -69,6 +74,7 @@ const SupportChat = () => {
   const [position, setPosition] = useState(loadPosition);
   const [dragging, setDragging] = useState(false);
   const drag = useRef(null);
+  const historyLoaded = useRef(false);
 
   // Keep the button on screen when the window is resized.
   useEffect(() => {
@@ -154,6 +160,42 @@ const SupportChat = () => {
         ? position.x - panelWidth - 12
         : Math.min(position.x + BUTTON_SIZE + 12, window.innerWidth - panelWidth - 8);
   }
+
+  // Restore the saved conversation the first time the chat is opened.
+  useEffect(() => {
+    if (!open || !token || historyLoaded.current) {
+      return;
+    }
+
+    historyLoaded.current = true;
+
+    loadSupportHistory(token)
+      .then((response) => {
+        const saved = response.data.map((m) => ({
+          role: m.role === "USER" ? "user" : "assistant",
+          text: m.text,
+        }));
+
+        if (saved.length > 0) {
+          setMessages((current) => [WELCOME, ...saved, ...current.slice(1)]);
+        }
+      })
+      .catch(() => {
+        // Without history the chat simply starts fresh.
+      });
+  }, [open, token]);
+
+  const clearChat = async () => {
+    try {
+      await clearSupportHistory(token);
+      setMessages([WELCOME]);
+    } catch {
+      setMessages((current) => [
+        ...current,
+        { role: "assistant", text: "Sorry, I could not clear the chat. Please try again.", error: true },
+      ]);
+    }
+  };
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -264,6 +306,15 @@ const SupportChat = () => {
                 AI assistant
               </Typography>
             </Box>
+            <IconButton
+              size="small"
+              aria-label="Clear chat"
+              title="Clear chat"
+              onClick={clearChat}
+              sx={{ color: "inherit" }}
+            >
+              <DeleteSweepOutlined fontSize="small" />
+            </IconButton>
             <IconButton
               size="small"
               aria-label="Close chat"
