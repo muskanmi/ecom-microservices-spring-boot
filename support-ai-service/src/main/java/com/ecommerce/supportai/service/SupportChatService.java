@@ -4,6 +4,7 @@ import com.ecommerce.supportai.action.ActionCollector;
 import com.ecommerce.supportai.dto.ChatResponse;
 import com.ecommerce.supportai.exception.AiUnavailableException;
 import com.ecommerce.supportai.tool.CatalogTools;
+import com.ecommerce.supportai.tool.KnowledgeTools;
 import com.ecommerce.supportai.tool.OrderTools;
 import com.ecommerce.supportai.tool.ShoppingTools;
 import org.springframework.ai.chat.client.ChatClient;
@@ -40,6 +41,10 @@ public class SupportChatService {
             - To cancel an order, call requestOrderCancellation. It only shows the customer a confirm button;
               you can never cancel by yourself. After calling it, tell the customer to press the confirm button
               and do not say the order is cancelled. Cancel only the order the customer named.
+            - For policy and how-to questions (returns, refunds, cancellation, shipping, payments, coupons rules,
+              account help) call searchHelpArticles and answer ONLY from the passages it returns.
+              Name the article you used, e.g. "According to our Return Policy...". If it finds nothing, say you
+              are not sure and offer a human agent. Never make up a policy.
             - Always write prices in rupees like "Rs. 1,169.10".
             Never invent prices, dates or policies you were not given;
             if you are not sure, say so and offer to connect the customer to a human agent.
@@ -49,12 +54,14 @@ public class SupportChatService {
     private final OrderTools orderTools;
     private final CatalogTools catalogTools;
     private final ShoppingTools shoppingTools;
+    private final KnowledgeTools knowledgeTools;
 
     public SupportChatService(ChatClient.Builder builder, ChatMemory chatMemory, OrderTools orderTools,
-            CatalogTools catalogTools, ShoppingTools shoppingTools) {
+            CatalogTools catalogTools, ShoppingTools shoppingTools, KnowledgeTools knowledgeTools) {
         this.orderTools = orderTools;
         this.catalogTools = catalogTools;
         this.shoppingTools = shoppingTools;
+        this.knowledgeTools = knowledgeTools;
         this.chatClient = builder
                 .defaultSystem(SYSTEM_PROMPT)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
@@ -68,7 +75,7 @@ public class SupportChatService {
         try {
             String text = chatClient.prompt()
                     .user(message)
-                    .tools(orderTools, catalogTools, shoppingTools)
+                    .tools(orderTools, catalogTools, shoppingTools, knowledgeTools)
                     .toolContext(Map.of(OrderTools.USER_ID, userId, ActionCollector.KEY, collector))
                     .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, "user-" + userId))
                     .call()
