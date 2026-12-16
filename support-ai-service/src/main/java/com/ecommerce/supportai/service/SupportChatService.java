@@ -3,6 +3,9 @@ package com.ecommerce.supportai.service;
 import com.ecommerce.supportai.action.ActionCollector;
 import com.ecommerce.supportai.dto.ChatResponse;
 import com.ecommerce.supportai.exception.AiUnavailableException;
+import com.ecommerce.supportai.history.ChatHistoryService;
+import com.ecommerce.supportai.history.ChatRole;
+import com.ecommerce.supportai.history.DatabaseChatMemoryRepository;
 import com.ecommerce.supportai.tool.CatalogTools;
 import com.ecommerce.supportai.tool.KnowledgeTools;
 import com.ecommerce.supportai.tool.OrderTools;
@@ -55,13 +58,16 @@ public class SupportChatService {
     private final CatalogTools catalogTools;
     private final ShoppingTools shoppingTools;
     private final KnowledgeTools knowledgeTools;
+    private final ChatHistoryService history;
 
     public SupportChatService(ChatClient.Builder builder, ChatMemory chatMemory, OrderTools orderTools,
-            CatalogTools catalogTools, ShoppingTools shoppingTools, KnowledgeTools knowledgeTools) {
+            CatalogTools catalogTools, ShoppingTools shoppingTools, KnowledgeTools knowledgeTools,
+            ChatHistoryService history) {
         this.orderTools = orderTools;
         this.catalogTools = catalogTools;
         this.shoppingTools = shoppingTools;
         this.knowledgeTools = knowledgeTools;
+        this.history = history;
         this.chatClient = builder
                 .defaultSystem(SYSTEM_PROMPT)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
@@ -77,9 +83,12 @@ public class SupportChatService {
                     .user(message)
                     .tools(orderTools, catalogTools, shoppingTools, knowledgeTools)
                     .toolContext(Map.of(OrderTools.USER_ID, userId, ActionCollector.KEY, collector))
-                    .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, "user-" + userId))
+                    .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, DatabaseChatMemoryRepository.conversationId(userId)))
                     .call()
                     .content();
+
+            history.append(userId, ChatRole.USER, message);
+            history.append(userId, ChatRole.ASSISTANT, text);
 
             return new ChatResponse(text, collector.views());
         } catch (RuntimeException e) {

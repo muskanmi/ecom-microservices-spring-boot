@@ -2,6 +2,8 @@ package com.ecommerce.supportai.action;
 
 import com.ecommerce.supportai.client.OrderClient;
 import com.ecommerce.supportai.dto.OrderSummary;
+import com.ecommerce.supportai.history.ChatHistoryService;
+import com.ecommerce.supportai.history.ChatRole;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -14,10 +16,12 @@ public class ActionService {
 
     private final PendingActionStore store;
     private final OrderClient orderClient;
+    private final ChatHistoryService history;
 
-    public ActionService(PendingActionStore store, OrderClient orderClient) {
+    public ActionService(PendingActionStore store, OrderClient orderClient, ChatHistoryService history) {
         this.store = store;
         this.orderClient = orderClient;
+        this.history = history;
     }
 
     public String confirm(Long userId, String actionId) {
@@ -26,7 +30,9 @@ public class ActionService {
 
         if (action.type() == ActionType.CANCEL_ORDER) {
             try {
-                return cancelMessage(orderClient.cancelOrder(userId, action.orderId()), action.orderNumber());
+                String message = cancelMessage(orderClient.cancelOrder(userId, action.orderId()), action.orderNumber());
+                history.append(userId, ChatRole.ASSISTANT, message);
+                return message;
             } catch (RuntimeException e) {
                 throw new ActionFailedException(
                         "Sorry, I could not cancel order " + action.orderNumber() + ". Please try again or contact support.", e);
@@ -38,7 +44,9 @@ public class ActionService {
 
     public String decline(Long userId, String actionId) {
         PendingAction action = store.take(userId, actionId);
-        return "Okay, I have not changed order " + action.orderNumber() + ".";
+        String message = "Okay, I have not changed order " + action.orderNumber() + ".";
+        history.append(userId, ChatRole.ASSISTANT, message);
+        return message;
     }
 
     static String cancelMessage(OrderSummary result, String orderNumber) {

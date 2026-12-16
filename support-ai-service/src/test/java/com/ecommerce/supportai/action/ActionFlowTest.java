@@ -3,6 +3,7 @@ package com.ecommerce.supportai.action;
 import com.ecommerce.supportai.client.OrderClient;
 import com.ecommerce.supportai.dto.OrderItemSummary;
 import com.ecommerce.supportai.dto.OrderSummary;
+import com.ecommerce.supportai.history.ChatHistoryService;
 import com.ecommerce.supportai.tool.OrderTools;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,7 +67,7 @@ class ActionFlowTest {
     @BeforeEach
     void setUp() {
         store = new PendingActionStore(clock);
-        actions = new ActionService(store, orderClient);
+        actions = new ActionService(store, orderClient, mock(ChatHistoryService.class));
         tools = new OrderTools(orderClient, store);
     }
 
