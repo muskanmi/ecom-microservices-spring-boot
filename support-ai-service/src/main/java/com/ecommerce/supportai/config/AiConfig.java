@@ -7,10 +7,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
+import java.time.Clock;
+
 @Configuration
 public class AiConfig {
 
     /** Keeps the last messages of every conversation so the assistant remembers what was said. */
+    @Bean
+    public Clock clock() {
+        return Clock.systemUTC();
+    }
+
     @Bean
     public ChatMemory chatMemory() {
         return MessageWindowChatMemory.builder().maxMessages(20).build();

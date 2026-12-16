@@ -1,5 +1,7 @@
 package com.ecommerce.supportai.service;
 
+import com.ecommerce.supportai.action.ActionCollector;
+import com.ecommerce.supportai.dto.ChatResponse;
 import com.ecommerce.supportai.exception.AiUnavailableException;
 import com.ecommerce.supportai.tool.CatalogTools;
 import com.ecommerce.supportai.tool.OrderTools;
@@ -35,6 +37,9 @@ public class SupportChatService {
             - To find or recommend products, call searchProducts (use getProductDetails for one product).
               Recommend at most three, name them with price and say why they fit; never mention a product the tool did not return.
             - For the cart call getMyCart, and for offers call getAvailableCoupons. Use the totals the tools give; do not do your own arithmetic.
+            - To cancel an order, call requestOrderCancellation. It only shows the customer a confirm button;
+              you can never cancel by yourself. After calling it, tell the customer to press the confirm button
+              and do not say the order is cancelled. Cancel only the order the customer named.
             - Always write prices in rupees like "Rs. 1,169.10".
             Never invent prices, dates or policies you were not given;
             if you are not sure, say so and offer to connect the customer to a human agent.
@@ -56,15 +61,20 @@ public class SupportChatService {
                 .build();
     }
 
-    public String reply(Long userId, String message) {
+    public ChatResponse reply(Long userId, String message) {
+
+        ActionCollector collector = new ActionCollector();
+
         try {
-            return chatClient.prompt()
+            String text = chatClient.prompt()
                     .user(message)
                     .tools(orderTools, catalogTools, shoppingTools)
-                    .toolContext(Map.of(OrderTools.USER_ID, userId))
+                    .toolContext(Map.of(OrderTools.USER_ID, userId, ActionCollector.KEY, collector))
                     .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, "user-" + userId))
                     .call()
                     .content();
+
+            return new ChatResponse(text, collector.views());
         } catch (RuntimeException e) {
             throw new AiUnavailableException("The assistant could not answer right now", e);
         }

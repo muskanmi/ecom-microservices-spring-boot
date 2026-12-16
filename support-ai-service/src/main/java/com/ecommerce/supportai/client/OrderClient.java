@@ -48,4 +48,12 @@ public class OrderClient {
 
         return coupons == null ? List.of() : coupons;
     }
+
+    public OrderSummary cancelOrder(Long userId, Long orderId) {
+        return restClient.post()
+                .uri("/api/orders/{id}/cancel", orderId)
+                .header("X-User-Id", String.valueOf(userId))
+                .retrieve()
+                .body(OrderSummary.class);
+    }
 }
