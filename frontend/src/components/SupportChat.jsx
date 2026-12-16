@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Box,
+  Button,
   Chip,
   CircularProgress,
   IconButton,
@@ -10,7 +11,7 @@ import {
 } from "@mui/material";
 import { Close, SmartToyOutlined, Send } from "@mui/icons-material";
 
-import { sendSupportMessage } from "../api/supportApi";
+import { answerSupportAction, sendSupportMessage } from "../api/supportApi";
 import { useAuth } from "../context/AuthContext";
 
 const SUGGESTIONS = [
@@ -63,6 +64,7 @@ const SupportChat = () => {
   const [messages, setMessages] = useState([WELCOME]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [answered, setAnswered] = useState({}); // action id -> "working" | "done"
   const endRef = useRef(null);
   const [position, setPosition] = useState(loadPosition);
   const [dragging, setDragging] = useState(false);
@@ -176,7 +178,11 @@ const SupportChat = () => {
       const response = await sendSupportMessage(message, token);
       setMessages((current) => [
         ...current,
-        { role: "assistant", text: response.data.response },
+        {
+          role: "assistant",
+          text: response.data.response,
+          actions: response.data.actions || [],
+        },
       ]);
     } catch (err) {
       const status = err.response?.status;
@@ -193,6 +199,30 @@ const SupportChat = () => {
       ]);
     } finally {
       setSending(false);
+    }
+  };
+
+  const answerAction = async (action, decision) => {
+    setAnswered((current) => ({ ...current, [action.id]: "working" }));
+
+    try {
+      const response = await answerSupportAction(action.id, decision, token);
+
+      setMessages((current) => [
+        ...current,
+        { role: "assistant", text: response.data.response },
+      ]);
+    } catch (err) {
+      setMessages((current) => [
+        ...current,
+        {
+          role: "assistant",
+          text: err.response?.data?.message || "Sorry, that did not work. Please try again.",
+          error: true,
+        },
+      ]);
+    } finally {
+      setAnswered((current) => ({ ...current, [action.id]: "done" }));
     }
   };
 
@@ -278,6 +308,46 @@ const SupportChat = () => {
                 }}
               >
                 <Typography variant="body2">{renderText(m.text)}</Typography>
+
+                {(m.actions || []).map((action) => (
+                  <Box
+                    key={action.id}
+                    sx={{
+                      mt: 1.25,
+                      p: 1.5,
+                      border: 1,
+                      borderColor: "divider",
+                      borderRadius: 2,
+                      bgcolor: "action.hover",
+                    }}
+                  >
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                      {action.title}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
+                      {action.description}
+                    </Typography>
+                    <Box sx={{ display: "flex", gap: 1 }}>
+                      <Button
+                        size="small"
+                        variant="contained"
+                        color="error"
+                        disabled={Boolean(answered[action.id])}
+                        onClick={() => answerAction(action, "confirm")}
+                      >
+                        {answered[action.id] === "working" ? "Working..." : action.confirmLabel}
+                      </Button>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        disabled={Boolean(answered[action.id])}
+                        onClick={() => answerAction(action, "decline")}
+                      >
+                        No, keep it
+                      </Button>
+                    </Box>
+                  </Box>
+                ))}
               </Box>
             ))}
 

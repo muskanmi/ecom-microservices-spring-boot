@@ -12,3 +12,10 @@ export const sendSupportMessage = (message, token) =>
     { message },
     { headers: { Authorization: `Bearer ${token}` } },
   );
+
+export const answerSupportAction = (actionId, decision, token) =>
+  supportApi.post(
+    `/actions/${actionId}/${decision}`,
+    {},
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
