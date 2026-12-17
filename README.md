@@ -96,6 +96,30 @@ The help articles in `knowledge/` are sample policies; edit them to match your b
 | `seller-admin-ui` | 5174 |
 | `platform-admin-ui` | 5175 |
 
+## Run everything with Docker
+
+Only Docker is needed (no Java, Maven or MySQL on your machine):
+
+```bash
+cp .env.example .env      # then set DB_PASSWORD, JWT_SECRET, INTERNAL_SERVICE_KEY
+docker compose up --build
+```
+
+| What | URL |
+|------|-----|
+| Customer store | http://localhost:5173 |
+| Seller admin | http://localhost:5174 |
+| Platform admin | http://localhost:5175 |
+| API gateway | http://localhost:8080 |
+
+Optional keys (`GOOGLE_API_KEY`, Stripe, Razorpay, mail) can stay empty; the
+related features just stay disabled. Every service URL and the DB host can be
+overridden with environment variables (see `docker-compose.yml`), so the same
+images run locally or in the cloud.
+
+CI (`.github/workflows/ci.yml`) builds and tests every service against a real
+MySQL container, builds all three UIs and validates the compose file.
+
 ## Running locally
 
 Prerequisites: Java 17, Maven, MySQL on `localhost:3306`, Node.js 18+.
