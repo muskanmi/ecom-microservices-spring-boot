@@ -16,6 +16,7 @@ import ProductEdit from "./pages/ProductEdit";
 import ProductDetails from "./pages/ProductDetails";
 
 import Orders from "./pages/Orders";
+import Returns from "./pages/Returns";
 import OrderDetails from "./pages/OrderDetails";
 
 import NotFound from "./pages/NotFound";
@@ -67,6 +68,8 @@ function App() {
             <Route index element={<Dashboard />} />
 
             {/* SELLER ACCOUNT */}
+            <Route path="returns" element={<Returns />} />
+
             <Route path="account" element={<Account />} />
 
             {/* SETTINGS */}

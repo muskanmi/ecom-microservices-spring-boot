@@ -46,6 +46,7 @@ import {
   verifyRazorpayPayment,
 } from "../api/paymentApi.JS";
 import loadRazorpay from "../utils/loadRazorpay";
+import OrderExtras from "../components/OrderExtras";
 
 const COLORS = {
   ink: "#173F3D",
@@ -551,6 +552,8 @@ export default function OrderDetailsPage() {
             border="#DDCFF5"
           />
         )}
+
+        <OrderExtras order={order} />
 
         {!isRefunded && isCancelled && (
           <NoticeCard
