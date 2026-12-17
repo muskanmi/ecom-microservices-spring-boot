@@ -58,6 +58,19 @@ public class SellerAdminController {
         return ResponseEntity.ok(sellerAdminService.getAllOrders(getAuthenticatedSellerId()));
     }
 
+    @GetMapping("/returns")
+    public ResponseEntity<List<com.ecommerce.selleradminservice.dto.ReturnResponse>> getReturns() {
+        return ResponseEntity.ok(sellerAdminService.getReturns(getAuthenticatedSellerId()));
+    }
+
+    @PutMapping("/returns/{returnId}/decision")
+    public ResponseEntity<com.ecommerce.selleradminservice.dto.ReturnResponse> decideReturn(
+            @PathVariable Long returnId,
+            @Valid @RequestBody com.ecommerce.selleradminservice.dto.ReturnDecisionRequest request) {
+        return ResponseEntity.ok(
+                sellerAdminService.decideReturn(getAuthenticatedSellerId(), returnId, request));
+    }
+
     @GetMapping("/orders/{orderId}")
     public ResponseEntity<OrderResponse> getOrderById(
             @PathVariable Long orderId) {

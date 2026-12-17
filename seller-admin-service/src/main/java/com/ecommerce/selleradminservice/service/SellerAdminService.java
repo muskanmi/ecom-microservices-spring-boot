@@ -47,6 +47,15 @@ public class SellerAdminService {
         return orderClient.getOrdersForSeller(sellerId, internalServiceKey);
     }
 
+    public List<com.ecommerce.selleradminservice.dto.ReturnResponse> getReturns(Long sellerId) {
+        return orderClient.getReturnsForSeller(sellerId, internalServiceKey);
+    }
+
+    public com.ecommerce.selleradminservice.dto.ReturnResponse decideReturn(
+            Long sellerId, Long returnId, com.ecommerce.selleradminservice.dto.ReturnDecisionRequest request) {
+        return orderClient.decideReturn(returnId, sellerId, request, internalServiceKey);
+    }
+
     public OrderResponse getOrderById(Long orderId) {
         return orderClient.getOrderById(orderId, internalServiceKey);
     }

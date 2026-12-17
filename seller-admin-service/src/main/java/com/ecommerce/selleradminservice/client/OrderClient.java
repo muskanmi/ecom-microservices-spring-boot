@@ -63,4 +63,16 @@ public interface OrderClient {
             @RequestParam("sellerId") Long sellerId,
             @RequestBody UpdateShippingInfoRequest request,
             @RequestHeader("X-Internal-Service-Key") String internalServiceKey);
+
+    @GetMapping("/api/orders/internal/returns/seller")
+    List<com.ecommerce.selleradminservice.dto.ReturnResponse> getReturnsForSeller(
+            @RequestParam("sellerId") Long sellerId,
+            @RequestHeader("X-Internal-Service-Key") String internalServiceKey);
+
+    @PutMapping("/api/orders/internal/returns/{returnId}/decision")
+    com.ecommerce.selleradminservice.dto.ReturnResponse decideReturn(
+            @PathVariable("returnId") Long returnId,
+            @RequestParam("sellerId") Long sellerId,
+            @RequestBody com.ecommerce.selleradminservice.dto.ReturnDecisionRequest request,
+            @RequestHeader("X-Internal-Service-Key") String internalServiceKey);
 }
