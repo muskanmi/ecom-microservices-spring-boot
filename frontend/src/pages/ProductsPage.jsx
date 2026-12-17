@@ -22,6 +22,7 @@ import {
 import { Search, ShoppingBagOutlined, ArrowBack } from "@mui/icons-material";
 
 import { getProducts } from "../api/productApi";
+import AiSearchBar from "../components/AiSearchBar";
 
 const API_URL = String(import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -371,6 +372,8 @@ const ProductsPage = () => {
         >
           Back to shopping
         </Button>
+
+        <AiSearchBar />
 
         {/* Page heading */}
         <Box
