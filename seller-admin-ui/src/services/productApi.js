@@ -62,3 +62,8 @@ export const updateProductImage = (productId, imageId, file) => {
 
 export const deleteProductImage = (productId, imageId) =>
   api.delete(`/api/seller/products/${productId}/images/${imageId}`);
+
+// AI listing writer (support-ai-service through the gateway)
+export const generateListing = (data) => {
+  return api.post("/api/support/ai/listing", data);
+};

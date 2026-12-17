@@ -8,7 +8,11 @@ import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 
 import { Alert, Button, CircularProgress, TextField } from "@mui/material";
 
-import { createProduct, uploadProductImages } from "../services/productApi";
+import {
+  createProduct,
+  generateListing,
+  uploadProductImages,
+} from "../services/productApi";
 import { getSellerProfile } from "../services/authApi";
 
 function ProductForm() {
@@ -28,6 +32,8 @@ function ProductForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [uploadStatus, setUploadStatus] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
 
   const [approvalStatus, setApprovalStatus] = useState("");
   const [approvalLoading, setApprovalLoading] = useState(true);
@@ -84,6 +90,37 @@ function ProductForm() {
       cancelled = true;
     };
   }, []);
+
+  // Ask the AI to turn the name and rough notes into a proper listing.
+  const handleWriteWithAi = async () => {
+    if (!formData.name.trim()) {
+      setAiError("Enter the product name first.");
+      return;
+    }
+
+    setAiLoading(true);
+    setAiError("");
+
+    try {
+      const response = await generateListing({
+        name: formData.name.trim(),
+        features: formData.description.trim(),
+      });
+      const draft = response.data;
+      const bullets = (draft.highlights || []).map((h) => `• ${h}`).join("\n");
+
+      setFormData((current) => ({
+        ...current,
+        description: [draft.description, bullets].filter(Boolean).join("\n\n"),
+      }));
+    } catch (e) {
+      setAiError(
+        e.response?.data?.message || "The AI writer is not available right now.",
+      );
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   // Form field changes.
   const handleChange = (event) => {
@@ -436,10 +473,23 @@ function ProductForm() {
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
-                  placeholder="Describe the product..."
+                  placeholder="Describe the product, or type a few rough notes and press Write with AI"
                   disabled={loading}
                   sx={inputSx}
                 />
+
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="outlined"
+                    onClick={handleWriteWithAi}
+                    disabled={loading || aiLoading}
+                  >
+                    {aiLoading ? "Writing..." : "✨ Write with AI"}
+                  </Button>
+                  {aiError && (
+                    <span className="text-sm text-red-600">{aiError}</span>
+                  )}
+                </div>
 
                 <div className="border-t border-[#DED7C9] pt-6">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A8378]">
