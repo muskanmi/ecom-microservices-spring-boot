@@ -12,6 +12,7 @@ import { VerifiedOutlined } from "@mui/icons-material";
 
 import { deleteReview, getReviews, saveReview } from "../api/productApi";
 import { useAuth } from "../context/AuthContext";
+import AiReviewSummary from "./AiReviewSummary";
 
 const GOLD = "#E9A719";
 
@@ -152,6 +153,8 @@ const ProductReviews = ({ productId, onSummary }) => {
         </Box>
 
         <Box sx={{ flex: 1 }}>
+          <AiReviewSummary productId={productId} reviewCount={data.count} />
+
           {/* Write / edit */}
           {user ? (
             <Box sx={{ border: "1px solid #E5E7E0", borderRadius: 2, p: 2, mb: 3 }}>
