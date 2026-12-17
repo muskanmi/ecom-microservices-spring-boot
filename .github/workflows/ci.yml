@@ -8,6 +8,27 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pci-password --silent"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      DB_USERNAME: root
+      DB_PASSWORD: ci-password
+      JWT_SECRET: ci-only-jwt-secret-that-is-long-enough-for-hs256-signing
+      INTERNAL_SERVICE_KEY: ci-internal-key
+      MAIL_USERNAME: ci@example.com
+      MAIL_PASSWORD: ci
+      STRIPE_SECRET_KEY: sk_test_ci
+      STRIPE_WEBHOOK_SECRET: whsec_ci
+      RAZORPAY_KEY_ID: rzp_test_ci
+      RAZORPAY_KEY_SECRET: ci
     strategy:
       fail-fast: false
       matrix:
