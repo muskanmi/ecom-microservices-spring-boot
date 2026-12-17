@@ -37,4 +37,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> actionFailed(ActionFailedException ex) {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of("message", ex.getMessage()));
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> badInput(IllegalArgumentException ex) {
+        return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+    }
 }
