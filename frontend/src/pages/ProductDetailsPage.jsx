@@ -36,6 +36,7 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { addToWishlist, removeFromWishlist } from "../api/wishlistApi";
 import RecentlyViewed from "../components/RecentlyViewed";
+import ProductReviews from "../components/ProductReviews";
 import { trackProductView } from "../utils/recentlyViewed";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -52,6 +53,7 @@ const ProductDetailsPage = () => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [ratingInfo, setRatingInfo] = useState(null);
 
   const wishlistItem = wishlist?.items?.find(
     (item) => item.productId === product?.id,
@@ -615,7 +617,7 @@ const ProductDetailsPage = () => {
               sx={{ mb: 2.2 }}
             >
               <Rating
-                value={product.rating || 0}
+                value={ratingInfo?.average ?? (product.rating || 0)}
                 precision={0.1}
                 readOnly
                 size="small"
@@ -633,7 +635,7 @@ const ProductDetailsPage = () => {
                   fontWeight: 700,
                 }}
               >
-                {product.rating || "0.0"}
+                {(ratingInfo?.average ?? (product.rating || 0)).toFixed(1)}
               </Typography>
 
               <Typography
@@ -642,7 +644,7 @@ const ProductDetailsPage = () => {
                   fontSize: 12,
                 }}
               >
-                ({product.reviews || 0} reviews)
+                ({ratingInfo?.count ?? (product.reviews || 0)} reviews)
               </Typography>
             </Stack>
 
@@ -1069,6 +1071,12 @@ const ProductDetailsPage = () => {
             </Box>
           )}
         </Box>
+
+        <ProductReviews
+          key={`reviews-${productId}`}
+          productId={product.id}
+          onSummary={setRatingInfo}
+        />
 
         {/* Products the shopper looked at before this one */}
         <RecentlyViewed key={productId} excludeId={product.id} />

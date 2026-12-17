@@ -54,3 +54,22 @@ export const deleteProductImage = (productId, imageId, token) =>
       Authorization: `Bearer ${token}`,
     },
   });
+
+// ---- Reviews ----
+export const getReviews = (productId, token) =>
+  axios.get(`${API_URL}/${productId}/reviews`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+export const saveReview = (productId, data, token) =>
+  axios.post(`${API_URL}/${productId}/reviews`, data, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const deleteReview = (productId, reviewId, token) =>
+  axios.delete(`${API_URL}/${productId}/reviews/${reviewId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const getRatings = (ids) =>
+  axios.get(`${API_URL}/ratings`, { params: { ids: ids.join(",") } });
