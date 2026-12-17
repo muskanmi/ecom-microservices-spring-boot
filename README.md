@@ -117,6 +117,14 @@ related features just stay disabled. Every service URL and the DB host can be
 overridden with environment variables (see `docker-compose.yml`), so the same
 images run locally or in the cloud.
 
+Optional monitoring: `docker compose --profile monitoring up` starts Prometheus
+(http://localhost:9090, scrapes `/actuator/prometheus` of catalog, order, payment,
+notification and support-ai) and Grafana (http://localhost:3000, add Prometheus
+at `http://prometheus:9090` as a data source).
+
+API docs: every service exposes Swagger UI at `/swagger-ui.html` on its own port
+(e.g. http://localhost:8082/swagger-ui.html for the catalog).
+
 CI (`.github/workflows/ci.yml`) builds and tests every service against a real
 MySQL container, builds all three UIs and validates the compose file.
 
