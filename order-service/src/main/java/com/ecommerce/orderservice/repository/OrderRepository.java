@@ -25,4 +25,15 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             ORDER BY o.createdAt DESC
             """)
     List<Order> findOrdersBySellerId(@Param("sellerId") Long sellerId);
+
+    @Query("""
+            SELECT COUNT(o) > 0
+            FROM Order o
+            JOIN o.items i
+            WHERE o.userId = :userId
+              AND i.productId = :productId
+              AND o.status = com.ecommerce.orderservice.entity.OrderStatus.DELIVERED
+            """)
+    boolean hasDeliveredPurchase(@Param("userId") Long userId,
+            @Param("productId") Long productId);
 }
