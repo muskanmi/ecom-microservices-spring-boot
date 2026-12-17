@@ -122,6 +122,22 @@ public class OrderController {
                                                 request));
         }
 
+        /** Used by catalog-service to mark reviews as "verified purchase". */
+        @GetMapping("/internal/purchased")
+        public ResponseEntity<java.util.Map<String, Boolean>> hasPurchased(
+                        @RequestHeader("X-Internal-Service-Key") String serviceKey,
+                        @RequestParam Long userId,
+                        @RequestParam Long productId) {
+
+                if (!internalServiceKey.equals(serviceKey)) {
+                        return ResponseEntity.status(403).build();
+                }
+
+                return ResponseEntity.ok(java.util.Map.of(
+                                "purchased",
+                                orderService.hasDeliveredPurchase(userId, productId)));
+        }
+
         @GetMapping("/internal/admin")
         public ResponseEntity<List<OrderResponse>> getAllOrdersForAdmin(
                         @RequestHeader("X-Internal-Service-Key") String serviceKey) {

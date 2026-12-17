@@ -362,6 +362,10 @@ public class OrderService {
     }
 
     @Transactional
+    public boolean hasDeliveredPurchase(Long userId, Long productId) {
+        return orderRepository.hasDeliveredPurchase(userId, productId);
+    }
+
     public List<OrderResponse> getUserOrders(
             Long userId) {
 
