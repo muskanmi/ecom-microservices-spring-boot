@@ -6,12 +6,31 @@ services — Auth, Catalog, Order (Cart + Coupons), Payment, Seller & Admin,
 and Notification — each with its own database, communicating via REST 
 APIs and routed through a Spring Cloud Gateway.
 
+## Features at a glance
+
+**Shopping:** product catalogue with autocomplete search, wishlist, cart, coupons,
+Stripe and Razorpay checkout, order tracking stepper, PDF invoices, customer
+reviews and ratings with a "verified purchase" badge, return and refund requests.
+
+**AI (Gemini via Spring AI):** support chatbot with real order lookups, RAG over
+help articles, human-approved order cancellation; natural-language and photo
+search; AI summary of product reviews; AI listing writer for sellers.
+
+**Sellers and admins:** product management, order fulfilment, returns console
+(approve with refund or reject), platform admin console.
+
+**Platform:** API gateway with JWT, per-IP rate limiting and correlation IDs,
+Swagger UI per service, Prometheus metrics, Docker for everything, CI for every
+service and UI.
+
 ## Tech Stack
 - Java 17, Spring Boot 3.x
 - Spring Data JPA, MySQL
 - Spring Security + JWT
 - Spring Cloud Gateway, OpenFeign
 - Razorpay & Stripe integration
+- Spring AI with Gemini, OpenPDF, springdoc (Swagger), Micrometer/Prometheus
+- React (Vite), Tailwind and MUI, Docker and GitHub Actions
 
 ## Architecture
 
