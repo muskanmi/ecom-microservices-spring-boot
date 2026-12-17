@@ -73,3 +73,6 @@ export const deleteReview = (productId, reviewId, token) =>
 
 export const getRatings = (ids) =>
   axios.get(`${API_URL}/ratings`, { params: { ids: ids.join(",") } });
+
+export const getSuggestions = (q) =>
+  axios.get(`${API_URL}/suggestions`, { params: { q } });
