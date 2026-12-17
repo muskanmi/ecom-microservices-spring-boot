@@ -44,4 +44,9 @@ public class CatalogClient {
     public ProductSummary product(Long id) {
         return restClient.get().uri("/api/products/{id}", id).retrieve().body(ProductSummary.class);
     }
+
+    public com.ecommerce.supportai.dto.ReviewData reviews(Long productId) {
+        return restClient.get().uri("/api/products/{id}/reviews", productId).retrieve()
+                .body(com.ecommerce.supportai.dto.ReviewData.class);
+    }
 }
