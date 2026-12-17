@@ -2,6 +2,7 @@ import {
   DashboardOutlined,
   Inventory2Outlined,
   ShoppingBagOutlined,
+  AssignmentReturnOutlined,
   LogoutOutlined,
 } from "@mui/icons-material";
 import { NavLink, useNavigate } from "react-router-dom";
@@ -22,6 +23,11 @@ const navItems = [
     label: "Orders",
     path: "/admin/orders",
     icon: ShoppingBagOutlined,
+  },
+  {
+    label: "Returns",
+    path: "/admin/returns",
+    icon: AssignmentReturnOutlined,
   },
 ];
 

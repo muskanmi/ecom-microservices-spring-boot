@@ -22,3 +22,11 @@ export const updatePaymentStatus = (orderId, paymentStatus) =>
   api.put(`/api/seller/orders/${orderId}/payment-status`, {
     paymentStatus,
   });
+
+export const getReturns = () => {
+  return api.get("/api/seller/returns");
+};
+
+export const decideReturn = (returnId, approve, note) => {
+  return api.put(`/api/seller/returns/${returnId}/decision`, { approve, note });
+};
