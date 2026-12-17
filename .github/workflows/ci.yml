@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - api-gateway
+          - auth-service
+          - catalog-service
+          - order-service
+          - payment-service
+          - notification-service
+          - seller-admin-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Build and test
+        working-directory: ${{ matrix.service }}
+        run: mvn -B -ntp verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [frontend, seller-admin-ui, platform-admin-ui]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+      - name: Install
+        working-directory: ${{ matrix.app }}
+        run: npm ci
+      - name: Build
+        working-directory: ${{ matrix.app }}
+        env:
+          VITE_API_URL: http://localhost:8080
+        run: npm run build
+
+  docker-compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose
+        env:
+          DB_PASSWORD: ci
+          JWT_SECRET: ci
+          INTERNAL_SERVICE_KEY: ci
+        run: docker compose config -q
