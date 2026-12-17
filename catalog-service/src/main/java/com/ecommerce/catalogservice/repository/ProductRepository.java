@@ -70,4 +70,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
   int restoreStock(
       @Param("productId") Long productId,
       @Param("quantity") Integer quantity);
+
+  List<Product> findTop8ByActiveTrueAndNameContainingIgnoreCaseOrderByNameAsc(String name);
 }

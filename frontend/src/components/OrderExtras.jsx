@@ -13,7 +13,12 @@ import {
 import { CheckCircleRounded, RadioButtonUncheckedRounded } from "@mui/icons-material";
 
 import { useAuth } from "../context/AuthContext";
-import { getOrderReturns, getOrderTimeline, requestReturn } from "../api/orderApi";
+import {
+  downloadInvoice,
+  getOrderReturns,
+  getOrderTimeline,
+  requestReturn,
+} from "../api/orderApi";
 
 const GREEN = "#16824A";
 const RETURN_REASONS = [
@@ -88,6 +93,18 @@ const OrderExtras = ({ order }) => {
     }
   };
 
+  const canInvoice =
+    order.status !== "PENDING_PAYMENT" &&
+    !(order.status === "CANCELLED" && order.paymentStatus !== "REFUNDED");
+
+  const getInvoice = async () => {
+    try {
+      await downloadInvoice(orderId, order.orderNumber, token, userId);
+    } catch {
+      setError("Could not download the invoice.");
+    }
+  };
+
   const canRequest =
     order.status === "DELIVERED" &&
     order.paymentStatus === "PAID" &&
@@ -95,6 +112,14 @@ const OrderExtras = ({ order }) => {
 
   return (
     <Stack spacing={2} sx={{ mb: 3 }}>
+      {canInvoice && (
+        <Box>
+          <Button variant="outlined" onClick={getInvoice}>
+            Download invoice (PDF)
+          </Button>
+        </Box>
+      )}
+
       {steps.length > 0 && (
         <Paper elevation={0} sx={{ p: 2.5, border: "1px solid #E5DDD0", borderRadius: 3 }}>
           <Typography sx={{ fontWeight: 800, fontSize: 16, mb: 2 }}>Track your order</Typography>

@@ -40,6 +40,28 @@ public class ReturnController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
     }
 
+    /** PDF invoice for the customer's own order (not available before payment). */
+    @GetMapping("/{orderId}/invoice")
+    public org.springframework.http.ResponseEntity<byte[]> invoice(
+            @RequestHeader("X-User-Id") Long userId,
+            @PathVariable Long orderId) {
+        var order = orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+
+        if (order.getStatus() == com.ecommerce.orderservice.entity.OrderStatus.PENDING_PAYMENT
+                || order.getStatus() == com.ecommerce.orderservice.entity.OrderStatus.CANCELLED
+                        && order.getPaymentStatus() != com.ecommerce.orderservice.entity.PaymentStatus.REFUNDED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "An invoice is only available for paid orders");
+        }
+
+        byte[] pdf = com.ecommerce.orderservice.service.InvoicePdfBuilder.build(order);
+        return org.springframework.http.ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"invoice-" + order.getOrderNumber() + ".pdf\"")
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .body(pdf);
+    }
+
     @PostMapping("/{orderId}/returns")
     @ResponseStatus(HttpStatus.CREATED)
     public ReturnResponse requestReturn(
