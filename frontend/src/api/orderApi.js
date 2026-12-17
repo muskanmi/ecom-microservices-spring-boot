@@ -54,3 +54,18 @@ export const getOrderReturns = (orderId, token, userId) =>
 
 export const requestReturn = (orderId, data, token, userId) =>
   axios.post(`${API_URL}/${orderId}/returns`, data, { headers: authHeaders(token, userId) });
+
+export const downloadInvoice = async (orderId, orderNumber, token, userId) => {
+  const response = await axios.get(`${API_URL}/${orderId}/invoice`, {
+    headers: authHeaders(token, userId),
+    responseType: "blob",
+  });
+  const url = window.URL.createObjectURL(response.data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `invoice-${orderNumber || orderId}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+};

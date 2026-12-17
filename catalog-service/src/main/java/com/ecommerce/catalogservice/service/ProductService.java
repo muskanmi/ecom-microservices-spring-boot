@@ -465,4 +465,18 @@ public class ProductService {
                 .map(this::mapToResponse)
                 .toList();
     }
+
+    /** Product names that contain the typed text (for search autocomplete). */
+    public java.util.List<String> suggestNames(String query) {
+        String q = query == null ? "" : query.trim();
+        if (q.length() < 2) {
+            return java.util.List.of();
+        }
+        return productRepository
+                .findTop8ByActiveTrueAndNameContainingIgnoreCaseOrderByNameAsc(q)
+                .stream()
+                .map(Product::getName)
+                .distinct()
+                .toList();
+    }
 }

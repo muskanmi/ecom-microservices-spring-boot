@@ -40,6 +40,12 @@ public class ProductController {
                 productService.getAllProducts(category, minPrice, maxPrice));
     }
 
+    /** Autocomplete: /api/products/suggestions?q=han -> ["Handbag", ...] */
+    @GetMapping("/suggestions")
+    public List<String> suggestions(@RequestParam String q) {
+        return productService.suggestNames(q);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProductById(
             @PathVariable Long id) {

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -12,6 +12,7 @@ import {
 import { AutoAwesomeOutlined, PhotoCameraOutlined } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
+import { getSuggestions } from "../api/productApi";
 import { aiPhotoSearch, aiSearch } from "../api/supportApi";
 
 const money = (v) => `Rs. ${Number(v || 0).toLocaleString("en-IN")}`;
@@ -26,6 +27,23 @@ const AiSearchBar = () => {
   const [result, setResult] = useState(null);
 
   const token = localStorage.getItem("token");
+  const [suggestions, setSuggestions] = useState([]);
+
+  // Autocomplete: product names matching what is typed (debounced).
+  useEffect(() => {
+    const text = query.trim();
+    if (text.length < 2) return undefined;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      getSuggestions(text)
+        .then((res) => !cancelled && setSuggestions(res.data))
+        .catch(() => !cancelled && setSuggestions([]));
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query]);
 
   const run = async (request) => {
     setLoading(true);
@@ -76,7 +94,13 @@ const AiSearchBar = () => {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && searchText()}
           placeholder='Ask AI: "red handbag under 2000" or "2000 se kam ke shoes"'
+          inputProps={{ list: "ai-search-suggestions" }}
         />
+        <datalist id="ai-search-suggestions">
+          {suggestions.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
         <input
           ref={fileRef}
           type="file"
