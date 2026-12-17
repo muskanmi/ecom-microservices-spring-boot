@@ -25,3 +25,20 @@ export const loadSupportHistory = (token) =>
 
 export const clearSupportHistory = (token) =>
   supportApi.delete("/history", { headers: { Authorization: `Bearer ${token}` } });
+
+// ---- AI shopping features ----
+export const aiSearch = (query, token) =>
+  supportApi.post("/ai/search", { query }, { headers: { Authorization: `Bearer ${token}` } });
+
+export const aiPhotoSearch = (file, token) => {
+  const form = new FormData();
+  form.append("image", file);
+  return supportApi.post("/ai/photo-search", form, {
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" },
+  });
+};
+
+export const aiReviewSummary = (productId, token) =>
+  supportApi.get(`/ai/review-summary/${productId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
