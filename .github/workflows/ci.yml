@@ -56,6 +56,21 @@ jobs:
           for attempt in 1 2 3 4; do
             mvn -B -ntp dependency:go-offline && break
             echo "Dependency download failed (attempt $attempt), retrying in 45s..."
+            if [ "$attempt" -ge 2 ]; then
+              # Central keeps rate limiting this runner: fall back to Google's Central mirror.
+              mkdir -p ~/.m2
+              cat > ~/.m2/settings.xml <<'XML'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>central-gcs</id>
+                <mirrorOf>central</mirrorOf>
+                <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
+            fi
             sleep 45
           done
           mvn -B -ntp verify
