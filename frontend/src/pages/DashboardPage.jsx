@@ -69,7 +69,7 @@ const ROUTES = {
   coupons: "/coupons",
   cart: "/cart",
   // Kept from the original file – point this at your product-listing route.
-  products: "/products/1",
+  products: "/products",
   product: (id) => `/products/${id}`,
 };
 
