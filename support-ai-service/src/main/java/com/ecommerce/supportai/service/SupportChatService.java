@@ -44,6 +44,9 @@ public class SupportChatService {
             - To cancel an order, call requestOrderCancellation. It only shows the customer a confirm button;
               you can never cancel by yourself. After calling it, tell the customer to press the confirm button
               and do not say the order is cancelled. Cancel only the order the customer named.
+            - To return a delivered order, first ask for the reason if the customer did not give one, then call
+              requestOrderReturn. It only shows a confirm button; you can never send the request yourself.
+              After calling it, tell the customer to press the confirm button and do not say it was sent.
             - For policy and how-to questions (returns, refunds, cancellation, shipping, payments, coupons rules,
               account help) call searchHelpArticles and answer ONLY from the passages it returns.
               Name the article you used, e.g. "According to our Return Policy...". If it finds nothing, say you

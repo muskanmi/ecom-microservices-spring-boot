@@ -110,6 +110,59 @@ public class OrderTools {
     }
 
     /** Only orders waiting for payment, or confirmed and paid, can be cancelled by the customer. */
+    @Tool(description = "Ask the customer to confirm a return and refund request for a DELIVERED order. This does NOT "
+            + "send anything: it shows a Confirm button and the request goes to the seller only if the customer "
+            + "presses it. Call it only after the customer clearly wants to return a specific delivered order "
+            + "and has told you the reason (damaged, wrong item, not as described, size issue, changed mind).")
+    public String requestOrderReturn(
+            @ToolParam(description = "The order number, for example ORD-48E1865CDCB4") String orderNumber,
+            @ToolParam(description = "Short reason in the customer's words, for example 'Damaged or defective'") String reason,
+            ToolContext toolContext) {
+        try {
+            String wanted = orderNumber == null ? "" : orderNumber.trim();
+            String why = reason == null || reason.isBlank() ? "Other" : reason.trim();
+            Long userId = userId(toolContext);
+
+            OrderSummary order = orderClient.listOrders(userId).stream()
+                    .filter(o -> o.orderNumber() != null && o.orderNumber().equalsIgnoreCase(wanted))
+                    .findFirst()
+                    .orElse(null);
+
+            if (order == null) {
+                return "No order with number " + wanted + " was found for this customer.";
+            }
+
+            if (!isReturnable(order)) {
+                return "Order " + order.orderNumber() + " cannot be returned because its status is "
+                        + order.status() + " and its payment status is " + order.paymentStatus()
+                        + ". Only delivered and paid orders can be returned, within 7 days of delivery. "
+                        + "Offer to connect the customer to a human agent if they still need help.";
+            }
+
+            String description = "Reason: " + why + ". The seller reviews your request and, if approved, "
+                    + "your payment is refunded to your original payment method.";
+
+            PendingAction action = actionStore.create(
+                    userId, ActionType.RETURN_ORDER, order.id(), order.orderNumber(), description, why);
+
+            ActionCollector collector = (ActionCollector) toolContext.getContext().get(ActionCollector.KEY);
+
+            if (collector != null) {
+                collector.add(order.orderNumber(), new ActionView(action.id(), ActionType.RETURN_ORDER,
+                        "Return order " + order.orderNumber() + "?", description, "Yes, request return"));
+            }
+
+            return "A confirmation card is now shown to the customer. The return request is NOT sent yet. "
+                    + "Tell the customer to press the confirm button to return order " + order.orderNumber() + ".";
+        } catch (RuntimeException e) {
+            return "Order information is not available right now.";
+        }
+    }
+
+    public static boolean isReturnable(OrderSummary order) {
+        return "DELIVERED".equals(order.status()) && "PAID".equals(order.paymentStatus());
+    }
+
     public static boolean isCancellable(OrderSummary order) {
         return ("PENDING_PAYMENT".equals(order.status()) && "PENDING".equals(order.paymentStatus()))
                 || ("CONFIRMED".equals(order.status()) && "PAID".equals(order.paymentStatus()));

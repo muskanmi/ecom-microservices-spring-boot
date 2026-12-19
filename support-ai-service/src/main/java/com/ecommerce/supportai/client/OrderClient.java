@@ -49,6 +49,16 @@ public class OrderClient {
         return coupons == null ? List.of() : coupons;
     }
 
+    public void requestReturn(Long userId, Long orderId, String reason) {
+        restClient.post()
+                .uri("/api/orders/{id}/returns", orderId)
+                .header("X-User-Id", String.valueOf(userId))
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("reason", reason, "details", "Requested through the support assistant"))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
     public OrderSummary cancelOrder(Long userId, Long orderId) {
         return restClient.post()
                 .uri("/api/orders/{id}/cancel", orderId)

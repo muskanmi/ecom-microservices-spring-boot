@@ -10,6 +10,7 @@ public record PendingAction(
         Long orderId,
         String orderNumber,
         String description,
-        Instant expiresAt
+        Instant expiresAt,
+        String reason
 ) {
 }

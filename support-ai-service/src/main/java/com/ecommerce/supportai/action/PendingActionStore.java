@@ -26,12 +26,18 @@ public class PendingActionStore {
     }
 
     public PendingAction create(Long userId, ActionType type, Long orderId, String orderNumber, String description) {
+        return create(userId, type, orderId, orderNumber, description, null);
+    }
+
+    public PendingAction create(Long userId, ActionType type, Long orderId, String orderNumber, String description,
+            String reason) {
 
         Instant now = clock.instant();
         actions.values().removeIf(action -> action.expiresAt().isBefore(now));
 
         PendingAction action = new PendingAction(
-                UUID.randomUUID().toString(), userId, type, orderId, orderNumber, description, now.plus(TTL));
+                UUID.randomUUID().toString(), userId, type, orderId, orderNumber, description, now.plus(TTL),
+                reason);
         actions.put(action.id(), action);
 
         return action;
