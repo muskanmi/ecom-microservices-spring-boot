@@ -49,7 +49,16 @@ jobs:
           cache: maven
       - name: Build and test
         working-directory: ${{ matrix.service }}
-        run: mvn -B -ntp verify
+        # Maven Central sometimes answers 429 (too many requests) to shared CI runners.
+        # Download dependencies with retries first, then run the real build once so
+        # genuine test failures are not repeated.
+        run: |
+          for attempt in 1 2 3 4; do
+            mvn -B -ntp dependency:go-offline && break
+            echo "Dependency download failed (attempt $attempt), retrying in 45s..."
+            sleep 45
+          done
+          mvn -B -ntp verify
 
   frontend:
     runs-on: ubuntu-latest
