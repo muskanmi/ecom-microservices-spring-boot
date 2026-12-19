@@ -48,7 +48,7 @@ public class SecurityConfig {
                                 HttpMethod.GET, "/api/products", "/api/products/**")
                         .permitAll()
 
-                        .requestMatchers("/uploads/**").permitAll()
+                        .requestMatchers("/uploads/**", "/error").permitAll()
 
                         .requestMatchers(
                                 HttpMethod.POST, "/api/payments/webhook")
