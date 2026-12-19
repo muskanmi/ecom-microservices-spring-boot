@@ -9,6 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 
+import { getImageUrl } from "../utils/imageUrl";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -21,7 +22,6 @@ import { useState } from "react";
 import { useWishlist } from "../context/WishlistContext";
 import { addToWishlist, removeFromWishlist } from "../api/wishlistApi";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const CartPage = () => {
   const { cart, cartItemCount, fetchCart } = useCart();
@@ -229,7 +229,7 @@ const CartPage = () => {
 
             const image =
               product.images?.length > 0
-                ? `${API_BASE_URL}${product.images[0].imageUrl}`
+                ? getImageUrl(product.images[0].imageUrl)
                 : null;
 
             const discount =

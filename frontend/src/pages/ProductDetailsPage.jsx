@@ -9,6 +9,7 @@ import {
   Breadcrumbs,
 } from "@mui/material";
 
+import { getImageUrl } from "../utils/imageUrl";
 import {
   FavoriteBorder,
   Favorite,
@@ -39,7 +40,6 @@ import RecentlyViewed from "../components/RecentlyViewed";
 import ProductReviews from "../components/ProductReviews";
 import { trackProductView } from "../utils/recentlyViewed";
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const ProductDetailsPage = () => {
   const navigate = useNavigate();
@@ -104,7 +104,7 @@ const ProductDetailsPage = () => {
 
   const selectedImage = images[selectedImageIndex];
 
-  const imageUrl = selectedImage ? `${API_URL}${selectedImage.imageUrl}` : null;
+  const imageUrl = selectedImage ? getImageUrl(selectedImage.imageUrl) : null;
 
   // --------------------------------------------------
   // Discount
@@ -390,7 +390,7 @@ const ProductDetailsPage = () => {
                 }}
               >
                 {images.map((image, index) => {
-                  const thumbnailUrl = `${API_URL}${image.imageUrl}`;
+                  const thumbnailUrl = getImageUrl(image.imageUrl);
 
                   return (
                     <Box
@@ -1059,7 +1059,7 @@ const ProductDetailsPage = () => {
             >
               <Box
                 component="img"
-                src={`${API_URL}${images[1].imageUrl}`}
+                src={getImageUrl(images[1].imageUrl)}
                 alt={`${product.name} detail`}
                 sx={{
                   width: "100%",

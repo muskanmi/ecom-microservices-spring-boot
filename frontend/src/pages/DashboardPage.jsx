@@ -209,8 +209,9 @@ const getCategory = (product) =>
   "";
 
 const resolveImageUrl = (value) => {
-  if (!value) return "/placeholder.png";
+  if (!value) return "/placeholder-product.svg";
   if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  if (/^\/(products|assets)\//.test(value)) return value;
   const baseUrl = String(import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
   return `${baseUrl}/${String(value).replace(/^\//, "")}`;
 };

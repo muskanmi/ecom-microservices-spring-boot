@@ -8,6 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 
+import { getImageUrl } from "../utils/imageUrl";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -23,7 +24,6 @@ import { removeFromWishlist } from "../api/wishlistApi";
 import { addToCart } from "../api/cartApi";
 import { useState } from "react";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const WishlistPage = () => {
   const navigate = useNavigate();
@@ -263,7 +263,7 @@ const WishlistPage = () => {
 
             const imageUrl =
               product.images?.length > 0
-                ? `${API_BASE_URL}${product.images[0].imageUrl}`
+                ? getImageUrl(product.images[0].imageUrl)
                 : null;
 
             const discount =
