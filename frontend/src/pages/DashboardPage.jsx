@@ -2187,7 +2187,13 @@ const DashboardPage = () => {
                 key={label}
                 label={label}
                 image={image}
-                onClick={goToProducts}
+                onClick={() =>
+                  label === "More"
+                    ? goToProducts()
+                    : navigate(
+                        `${ROUTES.products}?category=${encodeURIComponent(label)}`,
+                      )
+                }
               />
             ))}
           </Box>
