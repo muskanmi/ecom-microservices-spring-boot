@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, Navigate } from "react-router-dom";
 import { Typography } from "@mui/material";
 import LoginForm from "../components/LoginForm";
 import { loginUser } from "../api/authApi";
@@ -8,27 +8,33 @@ import { useAuth } from "../context/AuthContext";
 const LoginPage = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, user } = useAuth();
 
   const handleLogin = async (formData) => {
     try {
       const response = await loginUser(formData);
-      console.log(response, "rrrrr");
-
-      console.log(response, "response");
-
       const { token } = response.data;
 
       login(token);
       navigate("/dashboard");
     } catch (error) {
-      const message =
-        error.response?.data?.message || "Invalid email or password";
+      const status = error.response?.status;
+      let message = error.response?.data?.message;
+      if (!error.response) {
+        message = "Cannot reach the server. Please try again in a moment.";
+      } else if (!message) {
+        message =
+          status === 400 || status === 401
+            ? "Invalid email or password"
+            : "Something went wrong on the server. Please try again.";
+      }
       setErrorMessage(message);
     }
   };
 
-  console.log(login, "login");
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
