@@ -10,6 +10,10 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     if (token) {
+      // Keep route guards waiting while the profile loads; otherwise a fresh
+      // login briefly looks "logged out" and bounces back to /login.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoading(true);
       currentUser(token)
         .then((response) => {
           setUser(response.data);
