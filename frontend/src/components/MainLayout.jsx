@@ -182,6 +182,9 @@ const resolveImageUrl = (image) => {
   ) {
     return image;
   }
+  if (/^\/(products|assets)\//.test(image)) {
+    return image;
+  }
   return `${API_URL}${image.startsWith("/") ? "" : "/"}${image}`;
 };
 /* -------------------------------------------------------------------------- */

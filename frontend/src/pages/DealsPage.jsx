@@ -95,6 +95,10 @@ const DealsPage = () => {
       return imageUrl;
     }
 
+    if (/^\/(products|assets)\//.test(imageUrl)) {
+      return imageUrl;
+    }
+
     return `${API_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
   };
 
