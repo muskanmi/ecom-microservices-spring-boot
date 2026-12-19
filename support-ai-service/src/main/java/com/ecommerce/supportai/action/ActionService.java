@@ -39,12 +39,29 @@ public class ActionService {
             }
         }
 
+        if (action.type() == ActionType.RETURN_ORDER) {
+            try {
+                orderClient.requestReturn(userId, action.orderId(), action.reason());
+                String message = "Your return request for order " + action.orderNumber()
+                        + " has been sent to the seller. You will be refunded once they approve it. "
+                        + "You can follow the status on the order page.";
+                history.append(userId, ChatRole.ASSISTANT, message);
+                return message;
+            } catch (RuntimeException e) {
+                throw new ActionFailedException("Sorry, I could not send the return request for order "
+                        + action.orderNumber() + ". It may be outside the 7-day return window, or a request "
+                        + "already exists for this order.", e);
+            }
+        }
+
         throw new ActionNotFoundException();
     }
 
     public String decline(Long userId, String actionId) {
         PendingAction action = store.take(userId, actionId);
-        String message = "Okay, I have not changed order " + action.orderNumber() + ".";
+        String message = action.type() == ActionType.RETURN_ORDER
+                ? "Okay, I have not sent a return request for order " + action.orderNumber() + "."
+                : "Okay, I have not changed order " + action.orderNumber() + ".";
         history.append(userId, ChatRole.ASSISTANT, message);
         return message;
     }
