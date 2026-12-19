@@ -16,7 +16,6 @@ import {
   ShoppingCartOutlined,
   Remove,
   Add,
-  ArrowBack,
   ChevronLeft,
   ChevronRight,
   LocalShippingOutlined,
@@ -54,6 +53,7 @@ const ProductDetailsPage = () => {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [ratingInfo, setRatingInfo] = useState(null);
+  const [activeTab, setActiveTab] = useState("description");
 
   const wishlistItem = wishlist?.items?.find(
     (item) => item.productId === product?.id,
@@ -983,27 +983,43 @@ const ProductDetailsPage = () => {
             }}
           >
             {[
-              "Description",
-              "Specifications",
-              `Reviews (${product.reviews || 0})`,
-              "Questions",
-              "Shipping & Returns",
-            ].map((tab, index) => (
-              <Typography
-                key={tab}
-                sx={{
-                  flexShrink: 0,
-                  fontSize: 13,
-                  fontWeight: index === 0 ? 800 : 600,
-                  color: index === 0 ? "#183B3B" : "#5E655F",
-                  pb: 0.8,
-                  borderBottom:
-                    index === 0 ? "2px solid #183B3B" : "2px solid transparent",
-                }}
-              >
-                {tab}
-              </Typography>
-            ))}
+              { key: "description", label: "Description" },
+              { key: "specifications", label: "Specifications" },
+              {
+                key: "reviews",
+                label: `Reviews (${ratingInfo?.count ?? (product.reviews || 0)})`,
+              },
+              { key: "questions", label: "Questions" },
+              { key: "shipping", label: "Shipping & Returns" },
+            ].map((tab) => {
+              const selected = activeTab === tab.key;
+              return (
+                <Typography
+                  key={tab.key}
+                  component="button"
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  sx={{
+                    flexShrink: 0,
+                    fontSize: 13,
+                    fontFamily: "inherit",
+                    fontWeight: selected ? 800 : 600,
+                    color: selected ? "#183B3B" : "#5E655F",
+                    background: "none",
+                    border: 0,
+                    cursor: "pointer",
+                    p: 0,
+                    pb: 0.8,
+                    borderBottom: selected
+                      ? "2px solid #183B3B"
+                      : "2px solid transparent",
+                    "&:hover": { color: "#183B3B" },
+                  }}
+                >
+                  {tab.label}
+                </Typography>
+              );
+            })}
           </Stack>
         </Box>
 
@@ -1011,6 +1027,7 @@ const ProductDetailsPage = () => {
             DESCRIPTION
         ========================================================= */}
 
+        {activeTab === "description" && (
         <Box
           sx={{
             display: "grid",
@@ -1072,11 +1089,83 @@ const ProductDetailsPage = () => {
           )}
         </Box>
 
-        <ProductReviews
-          key={`reviews-${productId}`}
-          productId={product.id}
-          onSummary={setRatingInfo}
-        />
+        )}
+
+        {activeTab === "specifications" && (
+          <Box sx={{ py: 4, maxWidth: 640 }}>
+            <Typography sx={{ fontSize: 19, fontWeight: 800, color: "#233636", mb: 2 }}>
+              Specifications
+            </Typography>
+            {[
+              ["Product name", product.name],
+              ["Category", product.categoryName || product.category?.name],
+              ["Price", `₹${Number(product.price || 0).toLocaleString("en-IN")}`],
+              product.mrp && Number(product.mrp) > Number(product.price)
+                ? ["MRP", `₹${Number(product.mrp).toLocaleString("en-IN")}`]
+                : null,
+              [
+                "Availability",
+                product.stock > 0 ? `In stock (${product.stock} left)` : "Out of stock",
+              ],
+              ["Product ID", `#${product.id}`],
+            ]
+              .filter((row) => row && row[1])
+              .map(([label, value]) => (
+                <Box
+                  key={label}
+                  sx={{
+                    display: "flex",
+                    py: 1.2,
+                    borderBottom: "1px solid #EEE8DC",
+                    fontSize: 13.5,
+                  }}
+                >
+                  <Box sx={{ width: 180, color: "#7C807B", fontWeight: 600 }}>{label}</Box>
+                  <Box sx={{ color: "#233636" }}>{value}</Box>
+                </Box>
+              ))}
+          </Box>
+        )}
+
+        {activeTab === "questions" && (
+          <Box sx={{ py: 4, maxWidth: 640 }}>
+            <Typography sx={{ fontSize: 19, fontWeight: 800, color: "#233636", mb: 1.5 }}>
+              Questions
+            </Typography>
+            <Typography sx={{ fontSize: 13.5, color: "#68706B", lineHeight: 1.8 }}>
+              Have a question about this product? Ask our AI assistant using the chat
+              button at the bottom right. It can check stock, price, delivery and our
+              policies for you.
+            </Typography>
+          </Box>
+        )}
+
+        {activeTab === "shipping" && (
+          <Box sx={{ py: 4, maxWidth: 640 }}>
+            <Typography sx={{ fontSize: 19, fontWeight: 800, color: "#233636", mb: 1.5 }}>
+              Shipping and returns
+            </Typography>
+            <Typography sx={{ fontSize: 13.5, color: "#68706B", lineHeight: 1.9 }}>
+              • You can track every order step by step on the order page.
+              <br />
+              • Delivered orders can be returned within 7 days. Open the order and use
+              "Return this order".
+              <br />
+              • Approved returns are refunded to the original payment method.
+              <br />
+              • You can download a PDF invoice for every paid order.
+            </Typography>
+          </Box>
+        )}
+
+        {/* Always mounted so the review count in the tab stays up to date. */}
+        <Box sx={{ display: activeTab === "reviews" ? "block" : "none" }}>
+          <ProductReviews
+            key={`reviews-${productId}`}
+            productId={product.id}
+            onSummary={setRatingInfo}
+          />
+        </Box>
 
         {/* Products the shopper looked at before this one */}
         <RecentlyViewed key={productId} excludeId={product.id} />
