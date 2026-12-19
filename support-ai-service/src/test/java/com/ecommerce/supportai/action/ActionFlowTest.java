@@ -161,4 +161,51 @@ class ActionFlowTest {
 
         assertThrows(ActionFailedException.class, () -> actions.confirm(5L, action.id()));
     }
+
+    @Test
+    void returnRequestOnlyCreatesACardUntilConfirmed() {
+        when(orderClient.listOrders(5L)).thenReturn(List.of(order(21, "ORD-D", "DELIVERED", "PAID")));
+        ActionCollector collector = new ActionCollector();
+
+        String reply = tools.requestOrderReturn("ORD-D", "Damaged or defective",
+                new ToolContext(Map.of(OrderTools.USER_ID, 5L, ActionCollector.KEY, collector)));
+
+        assertEquals(1, collector.views().size());
+        assertTrue(reply.contains("NOT sent yet"));
+        verify(orderClient, never()).requestReturn(5L, 21L, "Damaged or defective");
+    }
+
+    @Test
+    void confirmingAReturnSendsTheRequestWithTheReason() {
+        PendingAction action = store.create(5L, ActionType.RETURN_ORDER, 21L, "ORD-D", "x", "Wrong item");
+
+        String message = actions.confirm(5L, action.id());
+
+        verify(orderClient).requestReturn(5L, 21L, "Wrong item");
+        assertTrue(message.contains("sent to the seller"));
+    }
+
+    @Test
+    void decliningAReturnSendsNothing() {
+        PendingAction action = store.create(5L, ActionType.RETURN_ORDER, 21L, "ORD-D", "x", "Wrong item");
+
+        String message = actions.decline(5L, action.id());
+
+        assertTrue(message.contains("not sent a return request"));
+        verify(orderClient, never()).requestReturn(5L, 21L, "Wrong item");
+    }
+
+    @Test
+    void onlyDeliveredPaidOrdersAreReturnable() {
+        when(orderClient.listOrders(5L)).thenReturn(List.of(order(22, "ORD-P", "SHIPPED", "PAID")));
+        ActionCollector collector = new ActionCollector();
+
+        String reply = tools.requestOrderReturn("ORD-P", "Changed my mind",
+                new ToolContext(Map.of(OrderTools.USER_ID, 5L, ActionCollector.KEY, collector)));
+
+        assertTrue(collector.views().isEmpty());
+        assertTrue(reply.contains("cannot be returned"));
+        assertTrue(OrderTools.isReturnable(order(1, "A", "DELIVERED", "PAID")));
+        assertFalse(OrderTools.isReturnable(order(1, "A", "DELIVERED", "REFUNDED")));
+    }
 }
