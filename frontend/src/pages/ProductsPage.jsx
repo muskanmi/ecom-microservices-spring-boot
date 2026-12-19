@@ -80,6 +80,10 @@ const getProductImage = (product) => {
     return image;
   }
 
+  if (/^\/(products|assets)\//.test(image)) {
+    return image;
+  }
+
   return `${API_URL}${image.startsWith("/") ? "" : "/"}${image}`;
 };
 
