@@ -46,7 +46,8 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/forgot-password",
                                 "/api/auth/reset-password",
-                                "/uploads/**")
+                                "/uploads/**",
+                                "/error")
                         .permitAll()
 
                         // Platform Admin APIs: ADMIN role only
