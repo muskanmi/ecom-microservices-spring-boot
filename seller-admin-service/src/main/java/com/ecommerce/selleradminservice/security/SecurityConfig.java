@@ -27,6 +27,10 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // Lets real errors (e.g. a downstream 5xx) through instead of masking them as 403.
+                        .requestMatchers("/error")
+                        .permitAll()
+
                         .requestMatchers("/api/seller/**")
                         .hasRole("SELLER")
 
