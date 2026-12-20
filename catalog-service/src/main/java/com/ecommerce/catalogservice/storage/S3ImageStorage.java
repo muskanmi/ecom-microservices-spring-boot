@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -18,6 +19,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
  * and the API is not involved when a page is shown.
  */
 @Component
+@Primary // the legacy local-disk bean also implements ImageStorage; S3 is the one to inject
 @ConditionalOnProperty(name = "storage.type", havingValue = "s3")
 public class S3ImageStorage implements ImageStorage {
 
