@@ -15,12 +15,14 @@ import com.ecommerce.catalogservice.entity.Product;
 import com.ecommerce.catalogservice.repository.CategoryRepository;
 import com.ecommerce.catalogservice.repository.ProductImageRepository;
 import com.ecommerce.catalogservice.repository.ProductRepository;
+import com.ecommerce.catalogservice.storage.ImageStorage;
 
 class SuggestionsTest {
 
     private final ProductRepository products = mock(ProductRepository.class);
     private final ProductService service = new ProductService(
-            products, mock(ProductImageRepository.class), mock(CategoryRepository.class));
+            products, mock(ProductImageRepository.class), mock(CategoryRepository.class),
+            mock(ImageStorage.class));
 
     private static Product named(String name) {
         Product p = new Product();
