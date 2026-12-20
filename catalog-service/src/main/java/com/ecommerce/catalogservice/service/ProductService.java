@@ -1,16 +1,10 @@
 
 package com.ecommerce.catalogservice.service;
 
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +20,7 @@ import com.ecommerce.catalogservice.entity.ProductImage;
 import com.ecommerce.catalogservice.repository.CategoryRepository;
 import com.ecommerce.catalogservice.repository.ProductImageRepository;
 import com.ecommerce.catalogservice.repository.ProductRepository;
+import com.ecommerce.catalogservice.storage.ImageStorage;
 
 import lombok.RequiredArgsConstructor;
 
@@ -36,6 +31,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ProductImageRepository productImageRepository;
     private final CategoryRepository categoryRepository;
+    private final ImageStorage imageStorage;
 
     // =========================================================
     // PUBLIC CUSTOMER PRODUCT OPERATIONS
@@ -299,14 +295,6 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
 
-        Path uploadPath = Paths.get("uploads", "products", id.toString());
-
-        try {
-            Files.createDirectories(uploadPath);
-        } catch (IOException e) {
-            throw new RuntimeException("Could not create upload directory", e);
-        }
-
         List<ProductImageResponse> responses = new ArrayList<>();
 
         int displayOrder = product.getImages().stream()
@@ -320,27 +308,11 @@ public class ProductService {
                 continue;
             }
 
-            String fileName = UUID.randomUUID() + "_"
-                    + Paths.get(Objects.requireNonNullElse(
-                            file.getOriginalFilename(), "image"))
-                            .getFileName();
-
-            Path filePath = uploadPath.resolve(fileName).normalize();
-
-            if (!filePath.startsWith(uploadPath.normalize())) {
-                throw new RuntimeException("Invalid image file name");
-            }
-
-            try {
-                Files.copy(file.getInputStream(), filePath,
-                        StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException e) {
-                throw new RuntimeException("Could not save image: " + fileName, e);
-            }
+            String url = imageStorage.store(id, file);
 
             ProductImage image = new ProductImage();
             image.setProduct(product);
-            image.setImageUrl("/uploads/products/" + id + "/" + fileName);
+            image.setImageUrl(url);
             image.setDisplayOrder(displayOrder++);
 
             ProductImage savedImage = productImageRepository.save(image);
@@ -372,45 +344,9 @@ public class ProductService {
             throw new RuntimeException("Image file is required");
         }
 
-        Path uploadPath = Paths.get("uploads", "products", productId.toString());
-
-        try {
-            Files.createDirectories(uploadPath);
-        } catch (IOException e) {
-            throw new RuntimeException("Could not create upload directory", e);
-        }
-
-        String oldImageUrl = image.getImageUrl();
-
-        if (oldImageUrl != null && !oldImageUrl.isBlank()) {
-            Path oldFilePath = Paths.get(oldImageUrl.substring(1)).normalize();
-
-            try {
-                Files.deleteIfExists(oldFilePath);
-            } catch (IOException e) {
-                throw new RuntimeException("Could not delete old image", e);
-            }
-        }
-
-        String fileName = UUID.randomUUID() + "_"
-                + Paths.get(Objects.requireNonNullElse(
-                        file.getOriginalFilename(), "image"))
-                        .getFileName();
-
-        Path newFilePath = uploadPath.resolve(fileName).normalize();
-
-        if (!newFilePath.startsWith(uploadPath.normalize())) {
-            throw new RuntimeException("Invalid image file name");
-        }
-
-        try {
-            Files.copy(file.getInputStream(), newFilePath,
-                    StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) {
-            throw new RuntimeException("Could not save new image", e);
-        }
-
-        image.setImageUrl("/uploads/products/" + productId + "/" + fileName);
+        String newUrl = imageStorage.store(productId, file);
+        imageStorage.delete(image.getImageUrl());
+        image.setImageUrl(newUrl);
 
         ProductImage updatedImage = productImageRepository.save(image);
 
@@ -431,17 +367,7 @@ public class ProductService {
             throw new RuntimeException("Image does not belong to this product");
         }
 
-        String imageUrl = image.getImageUrl();
-
-        if (imageUrl != null && !imageUrl.isBlank()) {
-            Path filePath = Paths.get(imageUrl.substring(1)).normalize();
-
-            try {
-                Files.deleteIfExists(filePath);
-            } catch (IOException e) {
-                throw new RuntimeException("Could not delete image file", e);
-            }
-        }
+        imageStorage.delete(image.getImageUrl());
 
         productImageRepository.delete(image);
     }

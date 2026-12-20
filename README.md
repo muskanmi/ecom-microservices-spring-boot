@@ -147,6 +147,28 @@ API docs: every service exposes Swagger UI at `/swagger-ui.html` on its own port
 CI (`.github/workflows/ci.yml`) builds and tests every service against a real
 MySQL container, builds all three UIs and validates the compose file.
 
+## Product image storage (S3)
+
+Seller uploads go to an **S3-compatible bucket**, never to the service's own disk, so
+images survive container restarts and redeploys. The database stores only the public
+image URL and browsers load images straight from the bucket/CDN.
+
+```
+Seller UI -> gateway -> catalog-service  --validate (type, 5 MB)-->  S3 bucket
+                              |                                        ^
+                              +-- saves URL in MySQL                   |
+Customer browser  ---------------- GET image URL ----------------------+
+```
+
+- **Local:** `docker compose up` starts an `s3` container (Adobe S3Mock) with the bucket
+  `ecom-products`; images open at `http://localhost:9099/ecom-products/products/<id>/<file>`.
+- **AWS S3 / Cloudflare R2:** only environment variables change (`S3_ENDPOINT` for R2,
+  `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_URL`). Make the bucket
+  publicly readable (or put a CDN in front); keep write access private.
+- `STORAGE_TYPE=local` falls back to plain disk for quick runs without Docker.
+- Code: `catalog-service/.../storage/` (`ImageStorage` interface, `S3ImageStorage`,
+  `LocalImageStorage`, `ImageValidator`).
+
 ## Running locally
 
 Prerequisites: Java 17, Maven, MySQL on `localhost:3306`, Node.js 18+.
