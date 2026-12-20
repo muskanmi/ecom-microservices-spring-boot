@@ -323,9 +323,15 @@ const secondsToMidnight = () => {
   return Math.max(0, Math.floor((end - now) / 1000));
 };
 
+const FALLBACK_IMAGE = "/placeholder-product.svg";
+
+// React keeps its own error listener, so `onerror = null` does not stop it.
+// Guard with a flag, otherwise a failing fallback re-triggers this forever.
 const onImageError = (event) => {
-  event.currentTarget.onerror = null;
-  event.currentTarget.src = "/placeholder.png";
+  const img = event.currentTarget;
+  if (img.dataset.fallbackApplied) return;
+  img.dataset.fallbackApplied = "true";
+  img.src = FALLBACK_IMAGE;
 };
 
 // MUI v7 removed system props (alignItems, justifyContent, flexWrap) from
@@ -1229,7 +1235,7 @@ const OrderStatusCard = ({ order, image, loading, onNavigate, onShop, sx }) => {
           >
             <Box
               component="img"
-              src={image || "/placeholder.png"}
+              src={image || FALLBACK_IMAGE}
               alt=""
               onError={onImageError}
               sx={{
@@ -1409,7 +1415,7 @@ const RecentOrdersCard = ({
             >
               <Box
                 component="img"
-                src={order.image || "/placeholder.png"}
+                src={order.image || FALLBACK_IMAGE}
                 alt=""
                 onError={onImageError}
                 sx={{
