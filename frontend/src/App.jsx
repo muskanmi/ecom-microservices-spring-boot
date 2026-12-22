@@ -22,6 +22,7 @@ import DealsPage from "./pages/DealsPage";
 
 import MainLayout from "./components/MainLayout";
 import AddressesPage from "./pages/AddressesPage";
+import NotificationsPage from "./pages/NotificationsPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
 
 const App = () => {
@@ -90,15 +91,7 @@ const App = () => {
                     />
                   }
                 />
-                <Route
-                  path="/notifications"
-                  element={
-                    <ComingSoonPage
-                      title="Notifications"
-                      description="Order and delivery updates are coming soon. For now, track your orders from My Orders."
-                    />
-                  }
-                />
+                <Route path="/notifications" element={<NotificationsPage />} />
                 <Route
                   path="/support"
                   element={
