@@ -19,7 +19,6 @@ import {
 import {
   ArrowForwardRounded,
   CheckCircleOutlineRounded,
-  ChevronRightRounded,
   Inventory2Outlined,
   LocalShippingOutlined,
   PaymentRounded,
@@ -35,7 +34,10 @@ import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { getOrders, cancelOrder } from "../api/orderApi";
-import { getImageUrl } from "../utils/imageUrl";
+import { addToCart } from "../api/cartApi";
+import { useCart } from "../context/CartContext";
+import OrderItemImage from "../components/OrderItemImage";
+import useProductImages from "../hooks/useProductImages";
 
 const COLORS = {
   ink: "#173F3D",
@@ -71,6 +73,9 @@ const FILTERS = [
 export default function OrdersPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const productImages = useProductImages();
+  const { fetchCart } = useCart();
+  const [buyingAgainId, setBuyingAgainId] = useState(null);
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -170,6 +175,48 @@ export default function OrdersPage() {
     setCancelDialogOpen(false);
     setOrderToCancel(null);
     setCancelError("");
+  };
+
+  const handleBuyAgain = async (order) => {
+    if (!user?.id || buyingAgainId) {
+      return;
+    }
+
+    try {
+      setBuyingAgainId(order.id);
+      const token = localStorage.getItem("token");
+
+      // Add each line again; one unavailable product should not block the rest.
+      const results = await Promise.allSettled(
+        (order.items || []).map((item) =>
+          addToCart(
+            { productId: item.productId, quantity: item.quantity || 1 },
+            token,
+            user.id,
+          ),
+        ),
+      );
+
+      const added = results.filter((r) => r.status === "fulfilled").length;
+
+      if (added === 0) {
+        window.alert(
+          "These products are not available right now, so nothing was added to your cart.",
+        );
+        return;
+      }
+
+      if (added < results.length) {
+        window.alert(
+          "Some products are unavailable. The rest were added to your cart.",
+        );
+      }
+
+      await fetchCart();
+      navigate("/cart");
+    } finally {
+      setBuyingAgainId(null);
+    }
   };
 
   const handleCancelOrder = async () => {
@@ -358,6 +405,7 @@ export default function OrdersPage() {
               textTransform: "none",
               fontWeight: 700,
               backgroundColor: COLORS.ink,
+              color: COLORS.white,
               boxShadow: "none",
 
               "&:hover": {
@@ -598,8 +646,11 @@ export default function OrdersPage() {
               <OrderCard
                 key={order.id}
                 order={order}
+                images={productImages}
                 onDetails={() => navigate(`/orders/${order.id}`)}
                 onCancel={handleOpenCancelDialog}
+                onBuyAgain={handleBuyAgain}
+                buyingAgain={buyingAgainId === order.id}
               />
             ))}
           </Stack>
@@ -689,7 +740,7 @@ export default function OrdersPage() {
                 }}
               >
                 Total: ₹
-                {Number(orderToCancel.totalAmount || 0).toLocaleString("en-IN")}
+                {formatMoney(orderToCancel.totalAmount)}
               </Typography>
             </Box>
           )}
@@ -829,7 +880,14 @@ function SummaryCard({ icon, label, value, accent }) {
    ORDER CARD
 ============================================================ */
 
-function OrderCard({ order, onDetails, onCancel }) {
+function OrderCard({
+  order,
+  images,
+  onDetails,
+  onCancel,
+  onBuyAgain,
+  buyingAgain,
+}) {
   const itemCount = (order.items || []).reduce(
     (total, item) => total + Number(item.quantity || 0),
     0,
@@ -968,17 +1026,7 @@ function OrderCard({ order, onDetails, onCancel }) {
                   overflow: "hidden",
                 }}
               >
-                <Box
-                  component="img"
-                  src={getImageUrl(item.productImage)}
-                  alt={item.productName}
-                  sx={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                    p: 0.5,
-                  }}
-                />
+                <OrderItemImage item={item} images={images} />
               </Box>
 
               <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -1099,7 +1147,7 @@ function OrderCard({ order, onDetails, onCancel }) {
                   mt: 0.2,
                 }}
               >
-                ₹{Number(order.totalAmount).toLocaleString("en-IN")}
+                ₹{formatMoney(order.totalAmount)}
               </Typography>
             </Box>
           </Stack>
@@ -1117,6 +1165,31 @@ function OrderCard({ order, onDetails, onCancel }) {
               },
             }}
           >
+            <Button
+              variant="outlined"
+              startIcon={<ReplayRounded />}
+              onClick={() => onBuyAgain(order)}
+              disabled={buyingAgain}
+              sx={{
+                minWidth: { sm: 135 },
+                py: 1,
+                px: 2,
+                borderRadius: 2,
+                textTransform: "none",
+                fontWeight: 700,
+                color: COLORS.ink,
+                borderColor: COLORS.ink,
+                backgroundColor: COLORS.white,
+
+                "&:hover": {
+                  borderColor: COLORS.inkDark,
+                  backgroundColor: COLORS.softGreen,
+                },
+              }}
+            >
+              {buyingAgain ? "Adding..." : "Buy Again"}
+            </Button>
+
             {isCancellableOrder(order) && (
               <Button
                 variant="outlined"
@@ -1299,6 +1372,7 @@ function EmptyOrders({ onShop }) {
           py: 1.1,
           fontWeight: 700,
           backgroundColor: COLORS.ink,
+          color: COLORS.white,
           boxShadow: "none",
 
           "&:hover": {
@@ -1331,6 +1405,13 @@ function isCancellableOrder(order) {
 /* ============================================================
    HELPERS
 ============================================================ */
+
+function formatMoney(value) {
+  return Number(value || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
 
 function formatDate(value) {
   if (!value) {
