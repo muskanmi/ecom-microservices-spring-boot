@@ -9,7 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 
-import { getImageUrl } from "../utils/imageUrl";
+import { getImageUrl, handleImageError } from "../utils/imageUrl";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -288,6 +288,7 @@ const CartPage = () => {
                       <Box
                         component="img"
                         src={image}
+                        onError={handleImageError}
                         alt={product.name}
                         sx={{
                           width: "100%",

@@ -8,7 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 
-import { getImageUrl } from "../utils/imageUrl";
+import { getImageUrl, handleImageError } from "../utils/imageUrl";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -303,6 +303,7 @@ const WishlistPage = () => {
                     <Box
                       component="img"
                       src={imageUrl}
+                      onError={handleImageError}
                       alt={product.name}
                       sx={{
                         width: "100%",

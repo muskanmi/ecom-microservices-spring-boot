@@ -829,6 +829,7 @@ const CategoryTile = ({ label, image, onClick }) => (
         component="img"
         src={image}
         alt=""
+        onError={onImageError}
         sx={{ width: "100%", height: "100%", objectFit: "contain" }}
       />
     </Box>

@@ -51,6 +51,7 @@ import {
   ShoppingCartOutlined,
   StarOutlined,
 } from "@mui/icons-material";
+import { handleImageError } from "../utils/imageUrl";
 /* -------------------------------------------------------------------------- */
 /*  Configuration                                                             */
 /* -------------------------------------------------------------------------- */
@@ -1066,9 +1067,7 @@ const MainLayout = () => {
                                 objectFit: "contain",
                                 p: 0.5,
                               }}
-                              onError={(event) => {
-                                event.currentTarget.style.display = "none";
-                              }}
+                              onError={handleImageError}
                             />
                           ) : (
                             <ShoppingBagOutlined

@@ -23,6 +23,7 @@ import { Search, ShoppingBagOutlined, ArrowBack } from "@mui/icons-material";
 
 import { getProducts } from "../api/productApi";
 import AiSearchBar from "../components/AiSearchBar";
+import { handleImageError } from "../utils/imageUrl";
 
 const API_URL = String(import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -689,6 +690,7 @@ const ProductsPage = () => {
                       <CardMedia
                         component="img"
                         image={image}
+                        onError={handleImageError}
                         alt={getProductName(product)}
                         sx={{
                           width: "100%",

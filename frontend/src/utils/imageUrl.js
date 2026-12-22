@@ -22,3 +22,14 @@ export const getImageUrl = (imageUrl) => {
   // Uploaded through the catalog service
   return `${API_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
 };
+
+export const PLACEHOLDER_IMAGE = "/placeholder-product.svg";
+
+// Use as `onError={handleImageError}` on any product <img>. It swaps in the
+// placeholder once; the flag stops a failing placeholder from retrying forever.
+export const handleImageError = (event) => {
+  const img = event.currentTarget;
+  if (img.dataset.fallbackApplied) return;
+  img.dataset.fallbackApplied = "true";
+  img.src = PLACEHOLDER_IMAGE;
+};

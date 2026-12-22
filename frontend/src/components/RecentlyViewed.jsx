@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Box, Button, Stack, Typography } from "@mui/material";
 
-import { getImageUrl } from "../utils/imageUrl";
+import { getImageUrl, handleImageError } from "../utils/imageUrl";
 import {
   clearRecentlyViewed,
   getRecentlyViewed,
@@ -95,6 +95,7 @@ const RecentlyViewed = ({ excludeId }) => {
               <Box
                 component="img"
                 src={getImageUrl(item.imageUrl)}
+                onError={handleImageError}
                 alt={item.name}
                 loading="lazy"
                 sx={{
