@@ -1,19 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Avatar,
-  Badge,
   Divider,
-  IconButton,
   InputBase,
   Menu,
   MenuItem,
-  Tooltip,
   Box,
   Typography,
 } from "@mui/material";
 
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
-import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
@@ -28,6 +24,7 @@ import { useNavigate } from "react-router-dom";
 import { currentUser } from "../services/authApi";
 import { getProducts } from "../services/productApi";
 import { getOrders } from "../services/orderApi";
+import NotificationBell from "./NotificationBell";
 import { getProductImageUrl } from "../services/imageUtils";
 
 const COLORS = {
@@ -745,29 +742,7 @@ function Topbar() {
       {/* Right side */}
       <div className="ml-6 flex shrink-0 items-center gap-5">
         {/* Notifications */}
-        <Tooltip title="Notifications">
-          <IconButton
-            aria-label="Notifications"
-            size="small"
-            sx={{ color: COLORS.teal }}
-          >
-            <Badge
-              variant="dot"
-              sx={{
-                "& .MuiBadge-badge": {
-                  backgroundColor: COLORS.gold,
-                  minWidth: 7,
-                  height: 7,
-                  padding: 0,
-                  top: 3,
-                  right: 3,
-                },
-              }}
-            >
-              <NotificationsNoneOutlinedIcon />
-            </Badge>
-          </IconButton>
-        </Tooltip>
+        <NotificationBell />
 
         <div className="h-8 w-px bg-[#E4DDCF]" />
 
