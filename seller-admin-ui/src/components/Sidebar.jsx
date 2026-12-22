@@ -3,6 +3,7 @@ import {
   Inventory2Outlined,
   ShoppingBagOutlined,
   AssignmentReturnOutlined,
+  NotificationsNoneOutlined,
   LogoutOutlined,
 } from "@mui/icons-material";
 import { NavLink, useNavigate } from "react-router-dom";
@@ -28,6 +29,11 @@ const navItems = [
     label: "Returns",
     path: "/admin/returns",
     icon: AssignmentReturnOutlined,
+  },
+  {
+    label: "Notifications",
+    path: "/admin/notifications",
+    icon: NotificationsNoneOutlined,
   },
 ];
 

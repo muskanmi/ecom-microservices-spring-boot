@@ -17,6 +17,7 @@ import ProductDetails from "./pages/ProductDetails";
 
 import Orders from "./pages/Orders";
 import Returns from "./pages/Returns";
+import Notifications from "./pages/Notifications";
 import OrderDetails from "./pages/OrderDetails";
 
 import NotFound from "./pages/NotFound";
@@ -69,6 +70,7 @@ function App() {
 
             {/* SELLER ACCOUNT */}
             <Route path="returns" element={<Returns />} />
+            <Route path="notifications" element={<Notifications />} />
 
             <Route path="account" element={<Account />} />
 

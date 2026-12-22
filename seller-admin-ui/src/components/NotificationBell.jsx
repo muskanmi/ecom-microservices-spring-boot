@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Badge,
   Box,
@@ -6,218 +6,171 @@ import {
   Divider,
   IconButton,
   Popover,
+  Skeleton,
   Tooltip,
   Typography,
 } from "@mui/material";
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
-import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
-import AssignmentReturnOutlinedIcon from "@mui/icons-material/AssignmentReturnOutlined";
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsActiveOutlined";
+import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import { useNavigate } from "react-router-dom";
 
-import { getOrders, getReturns } from "../services/orderApi";
-import { getProducts } from "../services/productApi";
+import {
+  NOTIFICATIONS_CHANGED,
+  announceNotificationsChanged,
+  getNotifications,
+  getUnreadCount,
+  markAllNotificationsRead,
+  markNotificationsRead,
+} from "../services/notificationApi";
+import { TYPE_META, timeAgo } from "./notificationMeta";
 
-const COLORS = { teal: "#1F4D47", gold: "#D6A63A", ink: "#2B2B2B", mute: "#7A7467" };
+const C = { teal: "#173F3D", gold: "#E4A93B", ink: "#27231E", mute: "#756F64" };
 const POLL_MS = 30000;
-const LOW_STOCK = 5;
-const MAX_SHOWN = 20;
-const STORAGE_KEY = "seller-notifications-read";
-
-const money = (value) =>
-  `₹${Number(value ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-
-const timeAgo = (iso) => {
-  if (!iso) return "";
-  const diff = Math.max(0, Date.now() - new Date(iso).getTime());
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hr ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days} day${days > 1 ? "s" : ""} ago`;
-  return new Date(iso).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
-
-// Read-state lives in the browser. `null` means "never opened before", in
-// which case everything that exists right now is treated as already read so
-// that only genuinely new activity shows up as unread.
-const loadRead = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? new Set(JSON.parse(raw)) : null;
-  } catch {
-    return null;
-  }
-};
-
-const saveRead = (set) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...set].slice(-500)));
-  } catch {
-    /* storage unavailable: unread state just resets on reload */
-  }
-};
-
-const buildNotifications = (orders, returns, products) => {
-  const items = [];
-
-  orders.forEach((order) => {
-    const status = String(order.status ?? "").toUpperCase();
-    if (status === "CANCELLED") return;
-    const lines = order.items ?? [];
-    const names = lines.map((line) => line.productName).filter(Boolean);
-    const first = names[0] ?? "your product";
-    const more = names.length > 1 ? ` +${names.length - 1} more` : "";
-    const paid = String(order.paymentStatus ?? "").toUpperCase() === "PAID";
-
-    items.push({
-      id: `order-${order.id}`,
-      type: "order",
-      title: paid ? "New order received" : "New order placed",
-      body: `${order.orderNumber ?? `#${order.id}`} · ${first}${more} · ${money(
-        order.totalAmount
-      )}`,
-      time: order.createdAt,
-      link: `/admin/orders/${order.id}`,
-    });
-  });
-
-  returns.forEach((ret) => {
-    const status = String(ret.status ?? "").toUpperCase();
-    if (!status.includes("REQUEST") && !status.includes("PENDING")) return;
-    items.push({
-      id: `return-${ret.id}`,
-      type: "return",
-      title: "Return requested",
-      body: `Order #${ret.orderId} · ${ret.reason ?? "No reason given"}`,
-      time: ret.createdAt,
-      link: "/admin/returns",
-    });
-  });
-
-  products.forEach((product) => {
-    const stock = Number(product?.stock ?? product?.stockQuantity ?? 0);
-    if (stock > LOW_STOCK) return;
-    items.push({
-      id: `stock-${product.id}-${stock}`,
-      type: "stock",
-      title: stock <= 0 ? "Out of stock" : "Low stock",
-      body: `${product.name} · ${stock <= 0 ? "0 left" : `${stock} left`}`,
-      time: null,
-      link: `/admin/products/${product.id}`,
-    });
-  });
-
-  return items
-    .sort((a, b) => {
-      if (!a.time && !b.time) return 0;
-      if (!a.time) return 1;
-      if (!b.time) return -1;
-      return new Date(b.time) - new Date(a.time);
-    })
-    .slice(0, MAX_SHOWN);
-};
-
-const ICONS = {
-  order: ShoppingBagOutlinedIcon,
-  return: AssignmentReturnOutlinedIcon,
-  stock: Inventory2OutlinedIcon,
-};
+const TABS = [
+  { key: "", label: "All" },
+  { key: "ORDER", label: "Orders" },
+  { key: "RETURN", label: "Returns" },
+  { key: "STOCK", label: "Stock" },
+];
 
 function NotificationBell() {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState(null);
-  const [notifications, setNotifications] = useState([]);
-  const [readIds, setReadIds] = useState(() => loadRead() ?? new Set());
-  const [loaded, setLoaded] = useState(false);
-  const firstRunRef = useRef(loadRead() === null);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [tab, setTab] = useState("");
+  const [ringing, setRinging] = useState(false);
+  const previousCount = useRef(0);
 
-  const refresh = useCallback(async () => {
+  const refreshCount = useCallback(async () => {
     try {
-      // Each call is independent so one failing service does not hide the rest.
-      const [orders, returns, products] = await Promise.all([
-        getOrders().then((r) => r.data ?? []).catch(() => []),
-        getReturns().then((r) => r.data ?? []).catch(() => []),
-        getProducts().then((r) => r.data ?? []).catch(() => []),
-      ]);
-      const next = buildNotifications(orders, returns, products);
-      setNotifications(next);
-
-      if (firstRunRef.current) {
-        firstRunRef.current = false;
-        const baseline = new Set(next.map((n) => n.id));
-        saveRead(baseline);
-        setReadIds(baseline);
+      const { data } = await getUnreadCount();
+      const next = Number(data?.unreadCount ?? 0);
+      // Ring the bell when something new arrives while the page is open.
+      if (next > previousCount.current) {
+        setRinging(true);
+        setTimeout(() => setRinging(false), 1200);
       }
-      setLoaded(true);
-    } catch (error) {
-      console.error("Failed to load notifications:", error);
+      previousCount.current = next;
+      setUnreadCount(next);
+    } catch {
+      /* the badge simply keeps its last value */
     }
   }, []);
 
+  const loadList = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data } = await getNotifications({ limit: 30 });
+      setItems(data?.items ?? []);
+      setUnreadCount(Number(data?.unreadCount ?? 0));
+      previousCount.current = Number(data?.unreadCount ?? 0);
+    } catch {
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // One tiny request every 30 s keeps the badge fresh.
   useEffect(() => {
     if (!localStorage.getItem("token")) return undefined;
-    const first = setTimeout(refresh, 0);
-    const timer = setInterval(refresh, POLL_MS);
+    const first = setTimeout(refreshCount, 0);
+    const timer = setInterval(refreshCount, POLL_MS);
+    const onChange = () => refreshCount();
+    window.addEventListener(NOTIFICATIONS_CHANGED, onChange);
     return () => {
       clearTimeout(first);
       clearInterval(timer);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, onChange);
     };
-  }, [refresh]);
-
-  const unreadCount = useMemo(
-    () => notifications.filter((n) => !readIds.has(n.id)).length,
-    [notifications, readIds]
-  );
-
-  const markRead = (ids) => {
-    const next = new Set(readIds);
-    ids.forEach((id) => next.add(id));
-    saveRead(next);
-    setReadIds(next);
-  };
+  }, [refreshCount]);
 
   const open = (event) => {
     setAnchorEl(event.currentTarget);
-    refresh();
+    loadList();
+  };
+  const close = () => setAnchorEl(null);
+
+  const handleItemClick = async (item) => {
+    close();
+    if (!item.read) {
+      setItems((current) =>
+        current.map((n) => (n.key === item.key ? { ...n, read: true } : n))
+      );
+      setUnreadCount((count) => Math.max(0, count - 1));
+      try {
+        await markNotificationsRead([item.key]);
+        announceNotificationsChanged();
+      } catch {
+        /* it will show as unread again on the next refresh */
+      }
+    }
+    navigate(item.link);
   };
 
-  const handleClick = (notification) => {
-    markRead([notification.id]);
-    setAnchorEl(null);
-    navigate(notification.link);
+  const handleMarkAll = async () => {
+    setItems((current) => current.map((n) => ({ ...n, read: true })));
+    setUnreadCount(0);
+    previousCount.current = 0;
+    try {
+      await markAllNotificationsRead();
+      announceNotificationsChanged();
+    } catch {
+      loadList();
+    }
   };
+
+  const visible = tab ? items.filter((n) => n.type === tab) : items;
 
   return (
     <>
       <Tooltip title="Notifications">
         <IconButton
           aria-label="Notifications"
-          size="small"
           onClick={open}
-          sx={{ color: COLORS.teal }}
+          sx={{
+            color: C.teal,
+            backgroundColor: anchorEl ? "#F1EAD9" : "transparent",
+            "&:hover": { backgroundColor: "#F1EAD9" },
+            "@keyframes ring": {
+              "0%,100%": { transform: "rotate(0)" },
+              "15%": { transform: "rotate(14deg)" },
+              "30%": { transform: "rotate(-12deg)" },
+              "45%": { transform: "rotate(9deg)" },
+              "60%": { transform: "rotate(-6deg)" },
+              "75%": { transform: "rotate(3deg)" },
+            },
+            "& svg": {
+              animation: ringing ? "ring 1s ease-in-out" : "none",
+              transformOrigin: "top center",
+            },
+          }}
         >
           <Badge
             badgeContent={unreadCount}
-            max={9}
+            max={99}
             invisible={unreadCount === 0}
             sx={{
               "& .MuiBadge-badge": {
-                backgroundColor: COLORS.gold,
-                color: "#fff",
-                fontSize: 10,
-                minWidth: 16,
-                height: 16,
+                backgroundColor: C.gold,
+                color: C.teal,
+                fontWeight: 800,
+                fontSize: 11,
+                minWidth: 18,
+                height: 18,
+                border: "2px solid #FFFCF6",
               },
             }}
           >
-            <NotificationsNoneOutlinedIcon />
+            {unreadCount > 0 ? (
+              <NotificationsActiveOutlinedIcon />
+            ) : (
+              <NotificationsNoneOutlinedIcon />
+            )}
           </Badge>
         </IconButton>
       </Tooltip>
@@ -225,107 +178,253 @@ function NotificationBell() {
       <Popover
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}
-        onClose={() => setAnchorEl(null)}
+        onClose={close}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
         slotProps={{
           paper: {
-            sx: { width: 380, maxHeight: 480, mt: 1, borderRadius: 0 },
+            sx: {
+              width: 420,
+              maxWidth: "calc(100vw - 24px)",
+              mt: 1.5,
+              borderRadius: "16px",
+              overflow: "hidden",
+              border: "1px solid #E7DDCC",
+              boxShadow: "0 24px 60px rgba(23,63,61,0.22)",
+            },
           },
         }}
       >
+        {/* Header */}
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            px: 2,
-            py: 1.5,
+            px: 2.5,
+            pt: 2.25,
+            pb: 1.5,
+            background: "linear-gradient(135deg, #173F3D 0%, #25605B 100%)",
+            color: "#fff",
           }}
         >
-          <Typography sx={{ fontWeight: 700, color: COLORS.ink }}>
-            Notifications
-          </Typography>
-          <Button
-            size="small"
-            disabled={unreadCount === 0}
-            onClick={() => markRead(notifications.map((n) => n.id))}
-            sx={{ color: COLORS.teal, textTransform: "none" }}
-          >
-            Mark all read
-          </Button>
-        </Box>
-        <Divider />
-
-        {!loaded && (
-          <Typography sx={{ p: 3, color: COLORS.mute, fontSize: 14 }}>
-            Loading...
-          </Typography>
-        )}
-
-        {loaded && notifications.length === 0 && (
-          <Typography sx={{ p: 3, color: COLORS.mute, fontSize: 14 }}>
-            You are all caught up. New orders for your products will appear
-            here.
-          </Typography>
-        )}
-
-        {notifications.map((notification) => {
-          const Icon = ICONS[notification.type];
-          const unread = !readIds.has(notification.id);
-          return (
-            <Box
-              key={notification.id}
-              onClick={() => handleClick(notification)}
-              sx={{
-                display: "flex",
-                gap: 1.5,
-                px: 2,
-                py: 1.5,
-                cursor: "pointer",
-                backgroundColor: unread ? "#FBF4E2" : "transparent",
-                borderBottom: "1px solid #EEE8DA",
-                "&:hover": { backgroundColor: "#F4EEDF" },
-              }}
-            >
-              <Icon sx={{ color: COLORS.teal, mt: 0.25 }} fontSize="small" />
-              <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography
-                  sx={{
-                    fontSize: 14,
-                    fontWeight: unread ? 700 : 500,
-                    color: COLORS.ink,
-                  }}
-                >
-                  {notification.title}
-                </Typography>
-                <Typography
-                  noWrap
-                  sx={{ fontSize: 13, color: COLORS.mute }}
-                  title={notification.body}
-                >
-                  {notification.body}
-                </Typography>
-                {notification.time && (
-                  <Typography sx={{ fontSize: 12, color: COLORS.mute }}>
-                    {timeAgo(notification.time)}
-                  </Typography>
-                )}
-              </Box>
-              {unread && (
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+              <Typography sx={{ fontSize: 18, fontWeight: 800 }}>
+                Notifications
+              </Typography>
+              {unreadCount > 0 && (
                 <Box
                   sx={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: "50%",
-                    backgroundColor: COLORS.gold,
-                    mt: 0.75,
+                    px: 1,
+                    py: 0.15,
+                    borderRadius: 99,
+                    fontSize: 12,
+                    fontWeight: 800,
+                    backgroundColor: C.gold,
+                    color: C.teal,
                   }}
-                />
+                >
+                  {unreadCount} new
+                </Box>
               )}
             </Box>
-          );
-        })}
+            <Button
+              size="small"
+              disabled={unreadCount === 0}
+              onClick={handleMarkAll}
+              startIcon={<DoneAllRoundedIcon fontSize="small" />}
+              sx={{
+                color: "#fff",
+                textTransform: "none",
+                fontWeight: 700,
+                "&.Mui-disabled": { color: "rgba(255,255,255,0.45)" },
+              }}
+            >
+              Mark all read
+            </Button>
+          </Box>
+
+          <Box sx={{ display: "flex", gap: 0.75, mt: 1.75 }}>
+            {TABS.map((t) => (
+              <Box
+                key={t.key || "all"}
+                component="button"
+                type="button"
+                onClick={() => setTab(t.key)}
+                sx={{
+                  cursor: "pointer",
+                  border: "none",
+                  px: 1.5,
+                  py: 0.6,
+                  borderRadius: 99,
+                  fontSize: 13,
+                  fontWeight: 700,
+                  fontFamily: "inherit",
+                  color: tab === t.key ? C.teal : "rgba(255,255,255,0.85)",
+                  backgroundColor:
+                    tab === t.key ? "#fff" : "rgba(255,255,255,0.12)",
+                  "&:hover": {
+                    backgroundColor:
+                      tab === t.key ? "#fff" : "rgba(255,255,255,0.22)",
+                  },
+                }}
+              >
+                {t.label}
+              </Box>
+            ))}
+          </Box>
+        </Box>
+
+        {/* Body */}
+        <Box sx={{ maxHeight: 420, overflowY: "auto", backgroundColor: "#FFFCF6" }}>
+          {loading &&
+            [0, 1, 2, 3].map((i) => (
+              <Box key={i} sx={{ display: "flex", gap: 1.5, px: 2.5, py: 1.75 }}>
+                <Skeleton variant="circular" width={42} height={42} />
+                <Box sx={{ flex: 1 }}>
+                  <Skeleton width="45%" />
+                  <Skeleton width="85%" />
+                </Box>
+              </Box>
+            ))}
+
+          {!loading && visible.length === 0 && (
+            <Box sx={{ py: 6, px: 3, textAlign: "center" }}>
+              <Box
+                sx={{
+                  width: 64,
+                  height: 64,
+                  mx: "auto",
+                  mb: 1.5,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: "50%",
+                  backgroundColor: "#E6F1EE",
+                  color: C.teal,
+                }}
+              >
+                <NotificationsNoneOutlinedIcon sx={{ fontSize: 32 }} />
+              </Box>
+              <Typography sx={{ fontWeight: 800, color: C.ink }}>
+                You&apos;re all caught up
+              </Typography>
+              <Typography sx={{ fontSize: 13.5, color: C.mute, mt: 0.5 }}>
+                New orders, return requests and low-stock alerts will show up
+                here.
+              </Typography>
+            </Box>
+          )}
+
+          {!loading &&
+            visible.map((item) => {
+              const meta = TYPE_META[item.type] || TYPE_META.ORDER;
+              const Icon = meta.Icon;
+              return (
+                <Box
+                  key={item.key}
+                  onClick={() => handleItemClick(item)}
+                  sx={{
+                    position: "relative",
+                    display: "flex",
+                    gap: 1.5,
+                    px: 2.5,
+                    py: 1.6,
+                    cursor: "pointer",
+                    backgroundColor: item.read ? "transparent" : "#FFF7E3",
+                    borderBottom: "1px solid #F0E9DA",
+                    transition: "background-color .15s",
+                    "&:hover": { backgroundColor: "#F6EFDD" },
+                    "&::before": item.read
+                      ? {}
+                      : {
+                          content: '""',
+                          position: "absolute",
+                          left: 0,
+                          top: 0,
+                          bottom: 0,
+                          width: 4,
+                          backgroundColor: C.gold,
+                        },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 42,
+                      height: 42,
+                      flexShrink: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: "12px",
+                      backgroundColor: meta.bg,
+                      color: meta.color,
+                    }}
+                  >
+                    <Icon fontSize="small" />
+                  </Box>
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+                      <Typography
+                        sx={{
+                          fontSize: 14,
+                          fontWeight: item.read ? 600 : 800,
+                          color: C.ink,
+                        }}
+                      >
+                        {item.title}
+                      </Typography>
+                      <Typography
+                        sx={{ fontSize: 12, color: C.mute, whiteSpace: "nowrap" }}
+                      >
+                        {timeAgo(item.createdAt)}
+                      </Typography>
+                    </Box>
+                    <Typography
+                      sx={{
+                        fontSize: 13,
+                        color: C.mute,
+                        mt: 0.25,
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {item.message}
+                    </Typography>
+                  </Box>
+                </Box>
+              );
+            })}
+        </Box>
+
+        <Divider />
+        <Box
+          component="button"
+          type="button"
+          onClick={() => {
+            close();
+            navigate("/admin/notifications");
+          }}
+          sx={{
+            width: "100%",
+            py: 1.5,
+            border: "none",
+            cursor: "pointer",
+            fontFamily: "inherit",
+            fontSize: 14,
+            fontWeight: 800,
+            color: C.teal,
+            backgroundColor: "#fff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 0.75,
+            "&:hover": { backgroundColor: "#F6EFDD" },
+          }}
+        >
+          View all notifications
+          <ArrowForwardRoundedIcon sx={{ fontSize: 18 }} />
+        </Box>
       </Popover>
     </>
   );
