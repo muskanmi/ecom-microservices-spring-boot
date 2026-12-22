@@ -39,7 +39,8 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { cancelOrder, getOrderById } from "../api/orderApi";
-import { getImageUrl } from "../utils/imageUrl";
+import OrderItemImage from "../components/OrderItemImage";
+import useProductImages from "../hooks/useProductImages";
 import {
   createCheckoutSession,
   createRazorpayOrder,
@@ -74,6 +75,7 @@ export default function OrderDetailsPage() {
   const { orderId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const productImages = useProductImages();
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -183,6 +185,7 @@ export default function OrderDetailsPage() {
             onClick={() => navigate("/orders")}
             sx={{
               backgroundColor: COLORS.ink,
+              color: COLORS.white,
               textTransform: "none",
               fontWeight: 700,
               borderRadius: 2,
@@ -929,16 +932,10 @@ export default function OrderDetailsPage() {
                           border: `1px solid ${COLORS.border}`,
                         }}
                       >
-                        <Box
-                          component="img"
-                          src={getImageUrl(item.productImage)}
-                          alt={item.productName}
-                          sx={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "contain",
-                            p: 0.7,
-                          }}
+                        <OrderItemImage
+                          item={item}
+                          images={productImages}
+                          padding={0.7}
                         />
                       </Box>
 
@@ -1416,6 +1413,7 @@ export default function OrderDetailsPage() {
                   textTransform: "none",
                   fontWeight: 800,
                   backgroundColor: COLORS.ink,
+                  color: COLORS.white,
                   boxShadow: "none",
 
                   "&:hover": {
