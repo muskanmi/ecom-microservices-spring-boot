@@ -9,7 +9,10 @@ import com.ecommerce.selleradminservice.dto.UpdateOrderStatusRequest;
 import com.ecommerce.selleradminservice.dto.UpdatePaymentStatusRequest;
 import com.ecommerce.selleradminservice.dto.UpdateProductRequest;
 import com.ecommerce.selleradminservice.dto.UpdateShippingInfoRequest;
+import com.ecommerce.selleradminservice.dto.MarkNotificationsReadRequest;
+import com.ecommerce.selleradminservice.dto.NotificationsResponse;
 import com.ecommerce.selleradminservice.service.SellerAdminService;
+import com.ecommerce.selleradminservice.service.SellerNotificationService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +33,7 @@ import java.util.List;
 public class SellerAdminController {
 
     private final SellerAdminService sellerAdminService;
+    private final SellerNotificationService notificationService;
 
     private Long getAuthenticatedSellerId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -47,6 +51,38 @@ public class SellerAdminController {
         }
 
         return sellerId;
+    }
+
+    // =========================================================
+    // NOTIFICATIONS
+    // =========================================================
+
+    @GetMapping("/notifications")
+    public ResponseEntity<NotificationsResponse> getNotifications(
+            @RequestParam(required = false) String type,
+            @RequestParam(defaultValue = "false") boolean unreadOnly,
+            @RequestParam(defaultValue = "50") int limit) {
+        return ResponseEntity.ok(notificationService.getNotifications(
+                getAuthenticatedSellerId(), type, unreadOnly, limit));
+    }
+
+    @GetMapping("/notifications/unread-count")
+    public ResponseEntity<java.util.Map<String, Long>> getUnreadNotificationCount() {
+        return ResponseEntity.ok(java.util.Map.of(
+                "unreadCount", notificationService.getUnreadCount(getAuthenticatedSellerId())));
+    }
+
+    @PostMapping("/notifications/read")
+    public ResponseEntity<Void> markNotificationsRead(
+            @Valid @RequestBody MarkNotificationsReadRequest request) {
+        notificationService.markRead(getAuthenticatedSellerId(), request.keys());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/notifications/read-all")
+    public ResponseEntity<Void> markAllNotificationsRead() {
+        notificationService.markAllRead(getAuthenticatedSellerId());
+        return ResponseEntity.noContent().build();
     }
 
     // =========================================================
