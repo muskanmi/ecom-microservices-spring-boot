@@ -69,3 +69,10 @@ export const downloadInvoice = async (orderId, orderNumber, token, userId) => {
   link.remove();
   window.URL.revokeObjectURL(url);
 };
+
+// ---- Customer notifications (order, shipping, payment and return updates) ----
+export const getCustomerNotifications = (token, userId, limit = 100) =>
+  axios.get(`${API_URL}/notifications`, {
+    params: { limit },
+    headers: authHeaders(token, userId),
+  });
