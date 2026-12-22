@@ -9,7 +9,7 @@ import {
   Breadcrumbs,
 } from "@mui/material";
 
-import { getImageUrl } from "../utils/imageUrl";
+import { getImageUrl, handleImageError } from "../utils/imageUrl";
 import {
   FavoriteBorder,
   Favorite,
@@ -422,6 +422,7 @@ const ProductDetailsPage = () => {
                       <Box
                         component="img"
                         src={thumbnailUrl}
+                        onError={handleImageError}
                         alt={`${product.name} ${index + 1}`}
                         sx={{
                           width: "100%",
@@ -457,6 +458,7 @@ const ProductDetailsPage = () => {
                   <Box
                     component="img"
                     src={imageUrl}
+                    onError={handleImageError}
                     alt={product.name}
                     sx={{
                       width: "100%",
@@ -1077,6 +1079,7 @@ const ProductDetailsPage = () => {
               <Box
                 component="img"
                 src={getImageUrl(images[1].imageUrl)}
+                onError={handleImageError}
                 alt={`${product.name} detail`}
                 sx={{
                   width: "100%",

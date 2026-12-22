@@ -21,7 +21,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { createOrder, getOrderById } from "../api/orderApi";
-import { getImageUrl } from "../utils/imageUrl";
+import { getImageUrl, handleImageError } from "../utils/imageUrl";
 import {
   createCheckoutSession,
   createRazorpayOrder,
@@ -579,6 +579,7 @@ export default function CheckoutPage() {
                   <Box
                     component="img"
                     src={getImageUrl(item.product?.images?.[0]?.imageUrl)}
+                    onError={handleImageError}
                     alt={item.product?.name || "Product"}
                     sx={{
                       width: 70,

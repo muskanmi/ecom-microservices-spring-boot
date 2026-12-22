@@ -13,6 +13,7 @@ import LocalFireDepartmentOutlined from "@mui/icons-material/LocalFireDepartment
 import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
 import { useNavigate } from "react-router-dom";
 import { getProducts } from "../api/productApi";
+import { handleImageError } from "../utils/imageUrl";
 
 const API_URL = String(import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
@@ -276,9 +277,7 @@ const DealsPage = () => {
                           component="img"
                           image={imageUrl}
                           alt={product.name || "Product"}
-                          onError={(event) => {
-                            event.currentTarget.style.display = "none";
-                          }}
+                          onError={handleImageError}
                           sx={{
                             height: 210,
                             width: "100%",
