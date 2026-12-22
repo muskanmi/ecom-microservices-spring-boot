@@ -21,6 +21,8 @@ import ProductsPage from "./pages/ProductsPage";
 import DealsPage from "./pages/DealsPage";
 
 import MainLayout from "./components/MainLayout";
+import AddressesPage from "./pages/AddressesPage";
+import ComingSoonPage from "./pages/ComingSoonPage";
 
 const App = () => {
   return (
@@ -68,6 +70,44 @@ const App = () => {
 
                 {/* Coupons */}
                 <Route path="/coupons" element={<CouponsPage />} />
+                <Route path="/addresses" element={<AddressesPage />} />
+                <Route path="/settings" element={<Navigate to="/profile" replace />} />
+                <Route
+                  path="/payment-methods"
+                  element={
+                    <ComingSoonPage
+                      title="Payment Methods"
+                      description="We do not store your card details. You pay securely with Stripe or Razorpay at checkout. Saved payment methods are coming soon."
+                    />
+                  }
+                />
+                <Route
+                  path="/reviews"
+                  element={
+                    <ComingSoonPage
+                      title="My Reviews"
+                      description="A single place to see and edit all your product reviews is coming soon. You can still review a product from its page."
+                    />
+                  }
+                />
+                <Route
+                  path="/notifications"
+                  element={
+                    <ComingSoonPage
+                      title="Notifications"
+                      description="Order and delivery updates are coming soon. For now, track your orders from My Orders."
+                    />
+                  }
+                />
+                <Route
+                  path="/support"
+                  element={
+                    <ComingSoonPage
+                      title="Help & Support"
+                      description="Need help? Use the assistant button at the bottom right of any page to ask about orders, returns and products."
+                    />
+                  }
+                />
 
                 {/* Payment */}
                 <Route

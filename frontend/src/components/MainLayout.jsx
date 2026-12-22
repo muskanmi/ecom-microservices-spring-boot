@@ -2016,7 +2016,21 @@ const MainLayout = () => {
       {/* ---------------------------- Page content ------------------------- */}
 
       <Box component="main" sx={{ flex: 1, width: "100%", minWidth: 0 }}>
-        <Outlet />
+        <Outlet
+          context={{
+            addresses: {
+              savedAddresses,
+              selectedAddressId,
+              addAddress: openAddressDialog,
+              editAddress: (address) => {
+                handleEditAddress(address);
+                setAddressDialogOpen(true);
+              },
+              deleteAddress: handleDeleteAddress,
+              selectAddress: (id) => setSelectedAddressId(String(id)),
+            },
+          }}
+        />
       </Box>
 
       <SupportChat />
