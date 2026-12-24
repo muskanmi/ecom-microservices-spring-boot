@@ -2028,6 +2028,21 @@ const MainLayout = () => {
               },
               deleteAddress: handleDeleteAddress,
               selectAddress: (id) => setSelectedAddressId(String(id)),
+              saveAddress: (data, makeDefault = true) => {
+                const id = data.id || Date.now();
+                const address = { ...data, id };
+                setSavedAddresses((current) =>
+                  data.id
+                    ? current.map((item) =>
+                        String(item.id) === String(data.id) ? address : item,
+                      )
+                    : [...current, address],
+                );
+                if (makeDefault || !selectedAddressId) {
+                  setSelectedAddressId(String(id));
+                }
+                return address;
+              },
             },
           }}
         />
