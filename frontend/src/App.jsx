@@ -25,7 +25,7 @@ import AddressesPage from "./pages/AddressesPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import MyReviewsPage from "./pages/MyReviewsPage";
 import HelpSupportPage from "./pages/HelpSupportPage";
-import ComingSoonPage from "./pages/ComingSoonPage";
+import PaymentMethodsPage from "./pages/PaymentMethodsPage";
 
 const App = () => {
   return (
@@ -75,15 +75,7 @@ const App = () => {
                 <Route path="/coupons" element={<CouponsPage />} />
                 <Route path="/addresses" element={<AddressesPage />} />
                 <Route path="/settings" element={<Navigate to="/profile" replace />} />
-                <Route
-                  path="/payment-methods"
-                  element={
-                    <ComingSoonPage
-                      title="Payment Methods"
-                      description="We do not store your card details. You pay securely with Stripe or Razorpay at checkout. Saved payment methods are coming soon."
-                    />
-                  }
-                />
+                <Route path="/payment-methods" element={<PaymentMethodsPage />} />
                 <Route path="/reviews" element={<MyReviewsPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/support" element={<HelpSupportPage />} />
