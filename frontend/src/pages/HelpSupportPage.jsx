@@ -57,7 +57,7 @@ const FAQ = [
       },
       {
         q: "My payment is still pending. What now?",
-        a: "Open the order from My Orders or from your dashboard and use Complete payment. Until the payment succeeds, the order stays in Pending Payment and is not shipped.",
+        a: "Open the order from My Orders and choose Continue payment (your dashboard also shows Complete payment for pending orders). Until the payment succeeds, the order stays in Pending Payment and is not shipped.",
       },
     ],
   },
