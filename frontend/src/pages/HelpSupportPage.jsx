@@ -57,7 +57,7 @@ const FAQ = [
       },
       {
         q: "My payment is still pending. What now?",
-        a: "Open the order from My Orders and use Complete payment. Until the payment succeeds, the order stays in Pending Payment and is not shipped.",
+        a: "Open the order from My Orders or from your dashboard and use Complete payment. Until the payment succeeds, the order stays in Pending Payment and is not shipped.",
       },
     ],
   },
@@ -67,7 +67,7 @@ const FAQ = [
     items: [
       {
         q: "How do I return a product?",
-        a: "Go to My Orders, open the delivered order and choose Request return. Tell us the reason. The seller reviews it and approves a refund or rejects it with a note.",
+        a: "Go to My Orders, open the delivered order and choose Request return and refund. Tell us the reason. The seller reviews it and approves a refund or rejects it with a note.",
       },
       {
         q: "How long do I have to return something?",
