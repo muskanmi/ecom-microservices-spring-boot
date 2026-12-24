@@ -23,6 +23,7 @@ import DealsPage from "./pages/DealsPage";
 import MainLayout from "./components/MainLayout";
 import AddressesPage from "./pages/AddressesPage";
 import NotificationsPage from "./pages/NotificationsPage";
+import MyReviewsPage from "./pages/MyReviewsPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
 
 const App = () => {
@@ -82,15 +83,7 @@ const App = () => {
                     />
                   }
                 />
-                <Route
-                  path="/reviews"
-                  element={
-                    <ComingSoonPage
-                      title="My Reviews"
-                      description="A single place to see and edit all your product reviews is coming soon. You can still review a product from its page."
-                    />
-                  }
-                />
+                <Route path="/reviews" element={<MyReviewsPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route
                   path="/support"

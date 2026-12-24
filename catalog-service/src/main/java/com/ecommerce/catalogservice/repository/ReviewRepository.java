@@ -16,6 +16,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     Optional<Review> findByProductIdAndUserId(Long productId, Long userId);
 
+    List<Review> findByUserIdOrderByUpdatedAtDesc(Long userId);
+
     /** rows of [productId, average, count] */
     @Query("""
             SELECT r.productId, AVG(r.rating), COUNT(r)

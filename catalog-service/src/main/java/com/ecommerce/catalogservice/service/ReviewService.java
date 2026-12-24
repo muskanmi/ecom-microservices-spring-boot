@@ -1,6 +1,7 @@
 package com.ecommerce.catalogservice.service;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,10 +12,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.ecommerce.catalogservice.dto.MyReviewResponse;
 import com.ecommerce.catalogservice.dto.RatingSummary;
 import com.ecommerce.catalogservice.dto.ReviewRequest;
 import com.ecommerce.catalogservice.dto.ReviewResponse;
 import com.ecommerce.catalogservice.dto.ReviewSummaryResponse;
+import com.ecommerce.catalogservice.entity.Product;
+import com.ecommerce.catalogservice.entity.ProductImage;
 import com.ecommerce.catalogservice.entity.Review;
 import com.ecommerce.catalogservice.repository.ProductRepository;
 import com.ecommerce.catalogservice.repository.ReviewRepository;
@@ -86,6 +90,41 @@ public class ReviewService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only delete your own review");
         }
         reviewRepository.delete(review);
+    }
+
+    /** Everything this customer has reviewed, newest first, with product name and image. */
+    @Transactional(readOnly = true)
+    public List<MyReviewResponse> getMyReviews(Long userId) {
+        List<Review> reviews = reviewRepository.findByUserIdOrderByUpdatedAtDesc(userId);
+        if (reviews.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, Product> products = new HashMap<>();
+        productRepository
+                .findAllById(reviews.stream().map(Review::getProductId).distinct().toList())
+                .forEach(product -> products.put(product.getId(), product));
+
+        return reviews.stream()
+                .map(review -> toMyReview(review, products.get(review.getProductId())))
+                .toList();
+    }
+
+    static MyReviewResponse toMyReview(Review review, Product product) {
+        String image = product == null || product.getImages() == null
+                ? null
+                : product.getImages().stream()
+                        .filter(img -> img.getImageUrl() != null)
+                        .min(Comparator.comparing(
+                                img -> img.getDisplayOrder() == null ? Integer.MAX_VALUE : img.getDisplayOrder()))
+                        .map(ProductImage::getImageUrl)
+                        .orElse(null);
+
+        return new MyReviewResponse(
+                review.getId(), review.getProductId(),
+                product == null ? "Product no longer available" : product.getName(),
+                image, review.getRating(), review.getTitle(), review.getComment(),
+                review.isVerifiedPurchase(), review.getCreatedAt(), review.getUpdatedAt());
     }
 
     @Transactional(readOnly = true)
