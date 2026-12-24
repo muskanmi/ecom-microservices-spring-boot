@@ -84,6 +84,18 @@ const SupportChat = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  // Other pages (e.g. Help & Support) can open the assistant, optionally with
+  // a question already typed in: window.dispatchEvent(new CustomEvent("open-support-chat", { detail: { prefill } }))
+  useEffect(() => {
+    const onOpen = (event) => {
+      setOpen(true);
+      if (event.detail?.prefill) setInput(event.detail.prefill);
+    };
+
+    window.addEventListener("open-support-chat", onOpen);
+    return () => window.removeEventListener("open-support-chat", onOpen);
+  }, []);
+
   const onPointerDown = (event) => {
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = {
