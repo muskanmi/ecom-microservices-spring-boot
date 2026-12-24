@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.ecommerce.catalogservice.dto.MyReviewResponse;
 import com.ecommerce.catalogservice.dto.RatingSummary;
 import com.ecommerce.catalogservice.dto.ReviewRequest;
 import com.ecommerce.catalogservice.dto.ReviewResponse;
@@ -29,6 +30,12 @@ public class ReviewController {
             @PathVariable Long productId,
             @RequestHeader(value = "X-User-Id", required = false) Long userId) {
         return reviewService.getReviews(productId, userId);
+    }
+
+    /** Reviews written by the logged-in customer. */
+    @GetMapping("/reviews/mine")
+    public List<MyReviewResponse> myReviews(@RequestHeader("X-User-Id") Long userId) {
+        return reviewService.getMyReviews(userId);
     }
 
     @PostMapping("/{productId}/reviews")
