@@ -24,6 +24,7 @@ import MainLayout from "./components/MainLayout";
 import AddressesPage from "./pages/AddressesPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import MyReviewsPage from "./pages/MyReviewsPage";
+import HelpSupportPage from "./pages/HelpSupportPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
 
 const App = () => {
@@ -85,15 +86,7 @@ const App = () => {
                 />
                 <Route path="/reviews" element={<MyReviewsPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
-                <Route
-                  path="/support"
-                  element={
-                    <ComingSoonPage
-                      title="Help & Support"
-                      description="Need help? Use the assistant button at the bottom right of any page to ask about orders, returns and products."
-                    />
-                  }
-                />
+                <Route path="/support" element={<HelpSupportPage />} />
 
                 {/* Payment */}
                 <Route
