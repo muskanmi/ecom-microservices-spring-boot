@@ -76,3 +76,9 @@ export const getRatings = (ids) =>
 
 export const getSuggestions = (q) =>
   axios.get(`${API_URL}/suggestions`, { params: { q } });
+
+// Reviews written by the logged-in customer, with product name and image.
+export const getMyReviews = (token) =>
+  axios.get(`${API_URL}/reviews/mine`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
