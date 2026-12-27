@@ -27,6 +27,7 @@ import com.ecommerce.authservice.dto.UserProfileResponse;
 import com.ecommerce.authservice.entity.SellerProfile;
 import com.ecommerce.authservice.entity.User;
 import com.ecommerce.authservice.security.JwtUtil;
+import com.ecommerce.authservice.service.MfaService;
 import com.ecommerce.authservice.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -40,10 +41,15 @@ public class AuthController {
 
     private final AuthService authService;
     private final JwtUtil jwtUtil;
+    private final MfaService mfaService;
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> registerUser(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterRequest request) {
         User user = authService.registerUser(request);
+
+        if (mfaService.isMfaRequired(user)) {
+            return new ResponseEntity<>(mfaService.startChallenge(user), HttpStatus.CREATED);
+        }
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole(), user.getId());
 
@@ -53,8 +59,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> loginUser(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<?> loginUser(@Valid @RequestBody LoginRequest request) {
         User user = authService.loginUser(request);
+
+        if (mfaService.isMfaRequired(user)) {
+            return new ResponseEntity<>(mfaService.startChallenge(user), HttpStatus.OK);
+        }
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole(), user.getId());
         AuthResponse response = new AuthResponse(token, user.getId(), user.getRole());
 

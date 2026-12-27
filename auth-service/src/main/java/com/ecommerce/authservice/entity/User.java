@@ -37,4 +37,11 @@ public class User {
 
     private LocalDateTime createdAt;
 
+    @Column(name = "mfa_enabled", nullable = false, columnDefinition = "boolean default false")
+    private boolean mfaEnabled;
+
+    /** AES-GCM encrypted Base32 TOTP secret; null when the user only uses email codes. */
+    @Column(name = "totp_secret", length = 255)
+    private String totpSecret;
+
 }
