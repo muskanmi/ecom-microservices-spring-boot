@@ -2,20 +2,25 @@ import { useState } from "react";
 import { useNavigate, Link, Navigate } from "react-router-dom";
 import { Typography } from "@mui/material";
 import LoginForm from "../components/LoginForm";
+import TwoFactorStep from "../components/TwoFactorStep";
 import { loginUser } from "../api/authApi";
 import { useAuth } from "../context/AuthContext";
 
 const LoginPage = () => {
   const [errorMessage, setErrorMessage] = useState("");
+  const [challenge, setChallenge] = useState(null);
   const navigate = useNavigate();
   const { login, user } = useAuth();
 
   const handleLogin = async (formData) => {
     try {
       const response = await loginUser(formData);
-      const { token } = response.data;
+      if (response.data.mfaRequired || response.data.mfaSetupRequired) {
+        setChallenge(response.data);
+        return;
+      }
 
-      login(token);
+      login(response.data.token);
       navigate("/dashboard");
     } catch (error) {
       const status = error.response?.status;
@@ -32,6 +37,11 @@ const LoginPage = () => {
     }
   };
 
+  const finishLogin = (token) => {
+    login(token);
+    navigate("/dashboard");
+  };
+
   if (user) {
     return <Navigate to="/dashboard" replace />;
   }
@@ -46,7 +56,7 @@ const LoginPage = () => {
           Marketplace · Admit One
         </Typography>
         <Typography className="!font-display !font-bold !text-3xl !mb-8 !leading-tight">
-          Welcome back
+          {challenge ? "One more step" : "Welcome back"}
         </Typography>
 
         <div
@@ -55,18 +65,28 @@ const LoginPage = () => {
         />
 
         <div className="mt-6">
-          <LoginForm onSubmit={handleLogin} errorMessage={errorMessage} />
+          {challenge ? (
+            <TwoFactorStep
+              challenge={challenge}
+              onSuccess={finishLogin}
+              onCancel={() => setChallenge(null)}
+            />
+          ) : (
+            <LoginForm onSubmit={handleLogin} errorMessage={errorMessage} />
+          )}
         </div>
 
-        <p className="mt-5 text-center text-sm text-muted">
-          Don't have an account?{" "}
-          <Link
-            to="/register"
-            className="font-semibold text-ink border-b-[1.5px] border-gold no-underline"
-          >
-            Register here
-          </Link>
-        </p>
+        {!challenge && (
+          <p className="mt-5 text-center text-sm text-muted">
+            Don't have an account?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-ink border-b-[1.5px] border-gold no-underline"
+            >
+              Register here
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

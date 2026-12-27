@@ -17,6 +17,19 @@ export const loginUser = (data) => {
   return authApi.post("/login", data);
 };
 
+// ---- Two-factor authentication (public endpoints, identified by the challenge token) ----
+export const mfaSetupStart = (challengeToken) =>
+  authApi.post("/2fa/setup/start", { challengeToken });
+
+export const mfaEmailSend = (challengeToken) =>
+  authApi.post("/2fa/email/send", { challengeToken });
+
+export const mfaSetupConfirm = (challengeToken, method, code) =>
+  authApi.post("/2fa/setup/confirm", { challengeToken, method, code });
+
+export const mfaVerify = (challengeToken, method, code) =>
+  authApi.post("/2fa/verify", { challengeToken, method, code });
+
 export const currentUser = (token) => {
   return authApi.get("/me", {
     headers: {
