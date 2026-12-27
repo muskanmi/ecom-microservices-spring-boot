@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
@@ -70,6 +70,16 @@ function ProductForm() {
           setApprovalError("");
         }
       } catch (err) {
+        if (
+          !cancelled &&
+          /does not exist/i.test(err?.response?.data?.message || "")
+        ) {
+          // New seller without a shop profile yet.
+          setApprovalStatus("NO_PROFILE");
+          setApprovalError("");
+          return;
+        }
+
         console.error("Failed to verify seller approval:", err);
 
         if (!cancelled) {
@@ -384,6 +394,11 @@ function ProductForm() {
       ) : approvalError ? (
         <Alert severity="error" sx={{ mb: 3, borderRadius: 0 }}>
           {approvalError}
+        </Alert>
+      ) : approvalStatus === "NO_PROFILE" ? (
+        <Alert severity="info" sx={{ mb: 3, borderRadius: 0 }}>
+          Create your shop profile first, then wait for marketplace approval.{" "}
+          <Link to="/admin/account">Create shop profile</Link>
         </Alert>
       ) : approvalStatus === "PENDING" ? (
         <Alert severity="warning" sx={{ mb: 3, borderRadius: 0 }}>

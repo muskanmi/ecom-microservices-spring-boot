@@ -5,6 +5,10 @@ import { getProducts, deleteProduct } from "../services/productApi";
 import { getProductImageUrl } from "../services/imageUtils";
 import { getSellerProfile } from "../services/authApi";
 
+// The API answers 400 "Seller Profile does not exist" until the seller creates a shop.
+const isMissingSellerProfile = (error) =>
+  /does not exist/i.test(error?.response?.data?.message || "");
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -244,7 +248,11 @@ function Products() {
           setApprovalError("");
         }
       } catch (error) {
-        if (!cancelled) {
+        if (!cancelled && isMissingSellerProfile(error)) {
+          // A new seller has not created a shop yet. Not an error, just the next step.
+          setApprovalStatus("NO_PROFILE");
+          setApprovalError("");
+        } else if (!cancelled) {
           console.error("Failed to load seller approval status:", error);
           setApprovalError(
             "Unable to verify your seller approval status. Please refresh and try again.",
@@ -433,6 +441,20 @@ function Products() {
         ) : approvalError ? (
           <div className="mb-6 border border-[#E5C6C0] bg-[#FBF0EE] px-5 py-4 text-sm text-[#985F55]">
             {approvalError}
+          </div>
+        ) : approvalStatus === "NO_PROFILE" ? (
+          <div className="mb-6 border border-[#E6D7B8] bg-[#F9F3E5] px-5 py-4 text-sm text-[#8A744B]">
+            <p className="font-semibold">Set up your shop to start selling</p>
+            <p className="mt-1">
+              Create your shop profile first. After the marketplace approves it,
+              you can add products.
+            </p>
+            <Link
+              to="/admin/account"
+              className="mt-3 inline-block border border-[#164E4A] bg-[#164E4A] px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white no-underline"
+            >
+              Create shop profile
+            </Link>
           </div>
         ) : approvalStatus === "REJECTED" ? (
           <div className="mb-6 border border-[#E5C6C0] bg-[#FBF0EE] px-5 py-4 text-sm text-[#985F55]">
