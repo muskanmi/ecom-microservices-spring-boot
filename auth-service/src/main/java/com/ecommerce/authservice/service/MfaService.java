@@ -138,12 +138,18 @@ public class MfaService {
         challenge.setEmailSendCount(challenge.getEmailSendCount() + 1);
         challengeRepository.save(challenge);
 
-        notificationClient.sendEmail(internalServiceKey, new SendEmailRequest(
-                user.getEmail(),
-                issuer + " verification code",
-                "Your " + issuer + " verification code is " + code + ". It expires in "
-                        + EMAIL_CODE_MINUTES + " minutes. If you did not try to sign in, "
-                        + "please change your password."));
+        try {
+            notificationClient.sendEmail(internalServiceKey, new SendEmailRequest(
+                    user.getEmail(),
+                    issuer + " verification code",
+                    "Your " + issuer + " verification code is " + code + ". It expires in "
+                            + EMAIL_CODE_MINUTES + " minutes. If you did not try to sign in, "
+                            + "please change your password."));
+        } catch (RuntimeException exception) {
+            throw new IllegalStateException(
+                    "We could not send the email right now. Use your authenticator app or a backup "
+                            + "code, or try again later.");
+        }
     }
 
     /** Second step for a user who already has 2FA. Empty means the code was wrong. */

@@ -3,12 +3,30 @@ import { useNavigate, Link } from "react-router-dom";
 import { Typography } from "@mui/material";
 
 import LoginForm from "../components/LoginForm";
-import { loginUser } from "../services/authApi";
+import TwoFactorStep from "../components/TwoFactorStep";
+import { loginUser, mfaApi } from "../services/authApi";
 
 const LoginPage = () => {
   const [errorMessage, setErrorMessage] = useState("");
+  const [challenge, setChallenge] = useState(null);
 
   const navigate = useNavigate();
+
+  const finishLogin = ({ token, role }) => {
+    // Seller Admin is only available to SELLER users
+    if (role !== "SELLER") {
+      setChallenge(null);
+      setErrorMessage(
+        "You do not have Seller access. Please use a Seller account.",
+      );
+      return;
+    }
+
+    // Store JWT for Seller Admin API requests
+    localStorage.setItem("token", token);
+
+    navigate("/admin", { replace: true });
+  };
 
   const handleLogin = async (formData) => {
     try {
@@ -16,20 +34,12 @@ const LoginPage = () => {
 
       const response = await loginUser(formData);
 
-      const { token, role } = response.data;
-
-      // Seller Admin is only available to SELLER users
-      if (role !== "SELLER") {
-        setErrorMessage(
-          "You do not have Seller access. Please use a Seller account.",
-        );
+      if (response.data.mfaRequired || response.data.mfaSetupRequired) {
+        setChallenge(response.data);
         return;
       }
 
-      // Store JWT for Seller Admin API requests
-      localStorage.setItem("token", token);
-
-      navigate("/admin", { replace: true });
+      finishLogin(response.data);
     } catch (error) {
       const message =
         error.response?.data?.message || "Invalid email or password";
@@ -50,7 +60,7 @@ const LoginPage = () => {
         </Typography>
 
         <Typography className="!font-display !font-bold !text-3xl !mb-8 !leading-tight">
-          Welcome back
+          {challenge ? "One more step" : "Welcome back"}
         </Typography>
 
         <div
@@ -59,18 +69,29 @@ const LoginPage = () => {
         />
 
         <div className="mt-6">
-          <LoginForm onSubmit={handleLogin} errorMessage={errorMessage} />
+          {challenge ? (
+            <TwoFactorStep
+              api={mfaApi}
+              challenge={challenge}
+              onSuccess={finishLogin}
+              onCancel={() => setChallenge(null)}
+            />
+          ) : (
+            <LoginForm onSubmit={handleLogin} errorMessage={errorMessage} />
+          )}
         </div>
 
-        <p className="mt-5 text-center text-sm text-[#7A817B]">
-          Don't have a seller account?{" "}
-          <Link
-            to="/register"
-            className="font-semibold text-[#164E4A] border-b-[1.5px] border-[#E9B12C] no-underline"
-          >
-            Register here
-          </Link>
-        </p>
+        {!challenge && (
+          <p className="mt-5 text-center text-sm text-[#7A817B]">
+            Don't have a seller account?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-[#164E4A] border-b-[1.5px] border-[#E9B12C] no-underline"
+            >
+              Register here
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

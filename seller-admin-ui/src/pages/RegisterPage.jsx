@@ -3,12 +3,25 @@ import { useNavigate, Link } from "react-router-dom";
 import { Typography } from "@mui/material";
 
 import RegisterForm from "../components/RegisterForm";
-import { registerSeller } from "../services/authApi";
+import TwoFactorStep from "../components/TwoFactorStep";
+import { registerSeller, mfaApi } from "../services/authApi";
 
 const RegisterPage = () => {
   const [errorMessage, setErrorMessage] = useState("");
+  const [challenge, setChallenge] = useState(null);
 
   const navigate = useNavigate();
+
+  const finishRegistration = ({ token, role }) => {
+    if (role !== "SELLER") {
+      setErrorMessage("Seller registration could not be completed.");
+      return;
+    }
+
+    localStorage.setItem("token", token);
+
+    navigate("/admin", { replace: true });
+  };
 
   const handleRegister = async (formData) => {
     try {
@@ -16,16 +29,12 @@ const RegisterPage = () => {
 
       const response = await registerSeller(formData);
 
-      const { token, role } = response.data;
-
-      if (role !== "SELLER") {
-        setErrorMessage("Seller registration could not be completed.");
+      if (response.data.mfaRequired || response.data.mfaSetupRequired) {
+        setChallenge(response.data);
         return;
       }
 
-      localStorage.setItem("token", token);
-
-      navigate("/admin", { replace: true });
+      finishRegistration(response.data);
     } catch (error) {
       const message =
         error.response?.data?.message ||
@@ -47,7 +56,7 @@ const RegisterPage = () => {
         </Typography>
 
         <Typography className="!font-display !font-bold !text-3xl !mb-8 !leading-tight">
-          Join the market
+          {challenge ? "Secure your account" : "Join the market"}
         </Typography>
 
         <div
@@ -56,7 +65,16 @@ const RegisterPage = () => {
         />
 
         <div className="mt-6">
-          <RegisterForm onSubmit={handleRegister} errorMessage={errorMessage} />
+          {challenge ? (
+            <TwoFactorStep
+              api={mfaApi}
+              challenge={challenge}
+              onSuccess={finishRegistration}
+              onCancel={() => navigate("/login")}
+            />
+          ) : (
+            <RegisterForm onSubmit={handleRegister} errorMessage={errorMessage} />
+          )}
         </div>
 
         <p className="mt-5 text-center text-sm text-[#7A817B]">
