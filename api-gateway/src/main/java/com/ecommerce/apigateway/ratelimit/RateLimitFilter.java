@@ -64,6 +64,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         return "POST".equals(request.getMethod()) && (path.equals("/api/auth/login")
                 || path.equals("/api/auth/register")
                 || path.equals("/api/auth/forgot-password")
-                || path.equals("/api/auth/reset-password"));
+                || path.equals("/api/auth/reset-password")
+                || path.startsWith("/api/auth/2fa/"));
     }
 }

@@ -13,6 +13,7 @@ import java.util.Base64;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -44,7 +45,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final SellerProfileRepository sellerProfileRepository;
     private final NotificationClient notificationClient;
-    private final String internalServiceKey = "INTERNAL_SERVICE_KEY";
+    @Value("${internal.service.key}")
+    private String internalServiceKey;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private String hashResetToken(String token) {
