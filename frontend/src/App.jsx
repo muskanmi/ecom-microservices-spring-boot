@@ -26,6 +26,7 @@ import NotificationsPage from "./pages/NotificationsPage";
 import MyReviewsPage from "./pages/MyReviewsPage";
 import HelpSupportPage from "./pages/HelpSupportPage";
 import PaymentMethodsPage from "./pages/PaymentMethodsPage";
+import PaymentHistoryPage from "./pages/PaymentHistoryPage";
 
 const App = () => {
   return (
@@ -76,6 +77,7 @@ const App = () => {
                 <Route path="/addresses" element={<AddressesPage />} />
                 <Route path="/settings" element={<Navigate to="/profile" replace />} />
                 <Route path="/payment-methods" element={<PaymentMethodsPage />} />
+                <Route path="/payment-history" element={<PaymentHistoryPage />} />
                 <Route path="/reviews" element={<MyReviewsPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/support" element={<HelpSupportPage />} />

@@ -19,6 +19,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
+import { loadPreferredProvider } from "../utils/paymentPrefs";
 import { useCart } from "../context/CartContext";
 import { createOrder, getOrderById } from "../api/orderApi";
 import { getImageUrl, handleImageError } from "../utils/imageUrl";
@@ -62,7 +63,9 @@ export default function CheckoutPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("STRIPE");
+  const [paymentMethod, setPaymentMethod] = useState(
+    () => loadPreferredProvider(user) || "STRIPE",
+  );
 
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
