@@ -32,6 +32,7 @@ import {
   Close,
   ConfirmationNumberOutlined,
   CreditCardOutlined,
+  ReceiptLongOutlined,
   DeleteOutlined,
   EditOutlined,
   FavoriteBorder,
@@ -92,6 +93,7 @@ const ACCOUNT_LINKS = [
     icon: CreditCardOutlined,
     path: "/payment-methods",
   },
+  { label: "Payment History", icon: ReceiptLongOutlined, path: "/payment-history" },
   { label: "My Reviews", icon: StarOutlined, path: "/reviews" },
   { label: "Coupons", icon: ConfirmationNumberOutlined, path: "/coupons" },
   {
