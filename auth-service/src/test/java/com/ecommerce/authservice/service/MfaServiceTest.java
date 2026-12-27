@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -185,6 +186,19 @@ class MfaServiceTest {
         service.sendEmailCode(TOKEN);
         assertThrows(IllegalStateException.class, () -> service.sendEmailCode(TOKEN));
         verify(notificationClient, times(1)).sendEmail(any(), any());
+    }
+
+    @Test
+    void emailDeliveryFailureGivesAFriendlyMessageWithoutLeakingDetails() {
+        enableTotp();
+        doThrow(new RuntimeException("[500] during [POST] to http://notification-service:8086"))
+                .when(notificationClient).sendEmail(any(), any());
+
+        IllegalStateException thrown = assertThrows(IllegalStateException.class,
+                () -> service.sendEmailCode(TOKEN));
+
+        assertTrue(thrown.getMessage().startsWith("We could not send the email right now"));
+        assertFalse(thrown.getMessage().contains("notification-service"));
     }
 
     @Test

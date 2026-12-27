@@ -12,7 +12,8 @@ import {
   LockOutlined,
   VerifiedUserOutlined,
 } from "@mui/icons-material";
-import { loginAdmin } from "../api/authApi";
+import { finishAdminLogin, loginAdmin, mfaApi } from "../api/authApi";
+import TwoFactorStep from "../components/TwoFactorStep";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -21,12 +22,30 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [challenge, setChallenge] = useState(null);
 
   const token = sessionStorage.getItem("adminToken");
   const role = sessionStorage.getItem("adminRole");
 
   if (token && role === "ADMIN") {
     return <Navigate to="/dashboard" replace />;
+  }
+
+  function completeLogin(data) {
+    sessionStorage.setItem("adminToken", data.token);
+    sessionStorage.setItem("adminUserId", String(data.userId));
+    sessionStorage.setItem("adminRole", data.role);
+
+    navigate("/dashboard", { replace: true });
+  }
+
+  async function handleTwoFactorSuccess(data) {
+    try {
+      completeLogin(await finishAdminLogin(data));
+    } catch (err) {
+      setChallenge(null);
+      setError(err.message || "Admin verification failed. Please try again.");
+    }
   }
 
   async function handleLogin(event) {
@@ -37,11 +56,12 @@ export default function LoginPage() {
     try {
       const data = await loginAdmin({ email, password });
 
-      sessionStorage.setItem("adminToken", data.token);
-      sessionStorage.setItem("adminUserId", String(data.userId));
-      sessionStorage.setItem("adminRole", data.role);
+      if (data.mfaRequired || data.mfaSetupRequired) {
+        setChallenge(data);
+        return;
+      }
 
-      navigate("/dashboard", { replace: true });
+      completeLogin(data);
     } catch (err) {
       setError(
         err.message ||
@@ -101,13 +121,23 @@ export default function LoginPage() {
           </p>
 
           <h2 className="font-editorial text-4xl text-[#233636] sm:text-5xl">
-            Admin sign in
+            {challenge ? "Two-step verification" : "Admin sign in"}
           </h2>
 
           <p className="mb-9 mt-4 text-sm leading-7 text-[#77796F]">
-            Sign in with your authorized administrator account.
+            {challenge
+              ? "One more step to protect the admin console."
+              : "Sign in with your authorized administrator account."}
           </p>
 
+          {challenge ? (
+            <TwoFactorStep
+              api={mfaApi}
+              challenge={challenge}
+              onSuccess={handleTwoFactorSuccess}
+              onCancel={() => setChallenge(null)}
+            />
+          ) : (
           <form onSubmit={handleLogin} className="space-y-5">
             <TextField
               fullWidth
@@ -192,6 +222,7 @@ export default function LoginPage() {
               {loading ? "Verifying access..." : "Sign in to Admin Console"}
             </Button>
           </form>
+          )}
 
           <div className="mt-7 flex items-center gap-3 border border-[#E7E0D1] bg-[#F7F3E9] p-4">
             <VerifiedUserOutlined sx={{ color: "#526B59" }} />
