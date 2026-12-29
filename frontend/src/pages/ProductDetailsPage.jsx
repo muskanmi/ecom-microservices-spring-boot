@@ -36,6 +36,7 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { addToWishlist, removeFromWishlist } from "../api/wishlistApi";
 import RecentlyViewed from "../components/RecentlyViewed";
+import ImageLightbox from "../components/ImageLightbox";
 import ProductReviews from "../components/ProductReviews";
 import { trackProductView } from "../utils/recentlyViewed";
 
@@ -50,6 +51,8 @@ const ProductDetailsPage = () => {
 
   const [product, setProduct] = useState(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [hoverZoom, setHoverZoom] = useState({ active: false, x: 50, y: 50 });
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [ratingInfo, setRatingInfo] = useState(null);
@@ -105,6 +108,22 @@ const ProductDetailsPage = () => {
   const selectedImage = images[selectedImageIndex];
 
   const imageUrl = selectedImage ? getImageUrl(selectedImage.imageUrl) : null;
+
+  const lightboxImages = images.map((image, index) => ({
+    url: getImageUrl(image.imageUrl),
+    alt: `${product?.name || "Product"} ${index + 1}`,
+  }));
+
+  // Magnifier: follow the mouse over the main picture (mouse devices only)
+  const handleZoomMove = (event) => {
+    if (!imageUrl || !window.matchMedia("(hover: hover)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    setHoverZoom({
+      active: true,
+      x: ((event.clientX - rect.left) / rect.width) * 100,
+      y: ((event.clientY - rect.top) / rect.height) * 100,
+    });
+  };
 
   // --------------------------------------------------
   // Discount
@@ -441,6 +460,9 @@ const ProductDetailsPage = () => {
               ----------------------------- */}
 
               <Box
+                onMouseMove={handleZoomMove}
+                onMouseLeave={() => setHoverZoom((zoom) => ({ ...zoom, active: false }))}
+                onClick={() => imageUrl && setLightboxOpen(true)}
                 sx={{
                   position: "relative",
                   height: {
@@ -452,6 +474,7 @@ const ProductDetailsPage = () => {
                   overflow: "hidden",
                   backgroundColor: "#F3EFE7",
                   border: "1px solid #E8E1D5",
+                  cursor: imageUrl ? "zoom-in" : "default",
                 }}
               >
                 {imageUrl ? (
@@ -460,6 +483,7 @@ const ProductDetailsPage = () => {
                     src={imageUrl}
                     onError={handleImageError}
                     alt={product.name}
+                    draggable={false}
                     sx={{
                       width: "100%",
                       height: "100%",
@@ -469,6 +493,12 @@ const ProductDetailsPage = () => {
                         sm: 3,
                         md: 4,
                       },
+                      transform: hoverZoom.active ? "scale(2.4)" : "scale(1)",
+                      transformOrigin: `${hoverZoom.x}% ${hoverZoom.y}%`,
+                      transition: hoverZoom.active
+                        ? "transform .12s ease-out"
+                        : "transform .25s ease",
+                      userSelect: "none",
                     }}
                   />
                 ) : (
@@ -509,7 +539,10 @@ const ProductDetailsPage = () => {
 
                 {images.length > 1 && (
                   <IconButton
-                    onClick={previousImage}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      previousImage();
+                    }}
                     sx={{
                       position: "absolute",
                       left: 12,
@@ -533,7 +566,10 @@ const ProductDetailsPage = () => {
 
                 {images.length > 1 && (
                   <IconButton
-                    onClick={nextImage}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      nextImage();
+                    }}
                     sx={{
                       position: "absolute",
                       right: 12,
@@ -556,6 +592,11 @@ const ProductDetailsPage = () => {
                 {/* Fullscreen */}
 
                 <IconButton
+                  aria-label="View larger"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    if (imageUrl) setLightboxOpen(true);
+                  }}
                   sx={{
                     position: "absolute",
                     right: 12,
@@ -574,6 +615,15 @@ const ProductDetailsPage = () => {
               </Box>
             </Box>
           </Box>
+
+          <ImageLightbox
+            open={lightboxOpen}
+            images={lightboxImages}
+            index={selectedImageIndex}
+            onIndexChange={setSelectedImageIndex}
+            onClose={() => setLightboxOpen(false)}
+            onError={handleImageError}
+          />
 
           {/* =======================================================
               RIGHT - PRODUCT INFORMATION
