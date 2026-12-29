@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { getProducts } from "../services/productApi";
+import { getProductImageUrl } from "../services/imageUtils";
 import { getOrders } from "../services/orderApi";
 
 function formatCurrency(value) {
@@ -55,21 +56,8 @@ function getProductStock(product) {
 }
 
 function getProductImage(product) {
-  if (!Array.isArray(product?.images) || product.images.length === 0) {
-    return null;
-  }
-
-  const imageUrl = product.images[0]?.imageUrl;
-
-  if (!imageUrl) {
-    return null;
-  }
-
-  if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
-    return imageUrl;
-  }
-
-  return `${import.meta.env.VITE_CATALOG_URL}${imageUrl}`;
+  const imageUrl = product?.images?.[0]?.imageUrl;
+  return imageUrl ? getProductImageUrl(imageUrl) : null;
 }
 
 function StatusBadge({ status }) {
