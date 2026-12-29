@@ -11,5 +11,10 @@ export function getProductImageUrl(imageUrl) {
     return imageUrl;
   }
 
+  // Sample product pictures ship with this app (public/products), so they load from here.
+  if (imageUrl.startsWith("/products/")) {
+    return imageUrl;
+  }
+
   return `${import.meta.env.VITE_CATALOG_URL}${imageUrl}`;
 }
