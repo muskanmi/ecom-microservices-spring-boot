@@ -36,6 +36,7 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { addToWishlist, removeFromWishlist } from "../api/wishlistApi";
 import RecentlyViewed from "../components/RecentlyViewed";
+import RelatedProducts from "../components/RelatedProducts";
 import ImageLightbox from "../components/ImageLightbox";
 import ProductReviews from "../components/ProductReviews";
 import { trackProductView } from "../utils/recentlyViewed";
@@ -1223,77 +1224,11 @@ const ProductDetailsPage = () => {
         {/* Products the shopper looked at before this one */}
         <RecentlyViewed key={productId} excludeId={product.id} />
 
-        {/* =========================================================
-            YOU MAY ALSO LIKE
-        ========================================================= */}
-
-        <Box
-          sx={{
-            backgroundColor: "#F7F1E5",
-            border: "1px solid #E8DFD0",
-            borderRadius: 2,
-            p: {
-              xs: 2,
-              md: 2.5,
-            },
-            mb: 3,
-          }}
-        >
-          <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            sx={{ mb: 2, display: "flex", justifyContent: "space-between" }}
-          >
-            <Typography
-              sx={{
-                fontSize: 18,
-                fontWeight: 800,
-                color: "#233636",
-              }}
-            >
-              You May Also Like
-            </Typography>
-
-            <Button
-              endIcon={<ChevronRight />}
-              sx={{
-                color: "#233636",
-                fontSize: 12,
-                fontWeight: 700,
-                textTransform: "none",
-              }}
-            >
-              View All
-            </Button>
-          </Stack>
-
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "repeat(2,minmax(0,1fr))",
-                sm: "repeat(3,minmax(0,1fr))",
-                md: "repeat(5,minmax(0,1fr))",
-              },
-              gap: 1.5,
-            }}
-          >
-            {/* We intentionally keep this section ready for your
-                GET /api/products integration. */}
-            <Typography
-              sx={{
-                gridColumn: "1 / -1",
-                textAlign: "center",
-                color: "#8A8378",
-                fontSize: 12,
-                py: 2,
-              }}
-            >
-              More products will appear here.
-            </Typography>
-          </Box>
-        </Box>
+        <RelatedProducts
+          key={`related-${productId}`}
+          productId={product.id}
+          categoryName={categoryName}
+        />
       </Box>
     </Box>
   );
