@@ -1,4 +1,4 @@
--- Demo data for ONE seller account: a shop profile (approved) plus 21 products with pictures.
+-- Demo data for ONE seller account: a shop profile (approved) plus 45 products (3 pictures each) in 14 categories.
 --
 --   1. Register the seller in the seller console first (and finish 2FA setup).
 --   2. Run (from the project folder):
@@ -59,6 +59,38 @@ INSERT INTO categories (name, parent_id)
 SELECT 'Home & Kitchen', NULL FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Home & Kitchen');
 
+INSERT INTO categories (name, parent_id)
+SELECT 'Groceries', NULL FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Groceries');
+
+INSERT INTO categories (name, parent_id)
+SELECT 'Books', NULL FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Books');
+
+INSERT INTO categories (name, parent_id)
+SELECT 'Toys & Games', NULL FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Toys & Games');
+
+INSERT INTO categories (name, parent_id)
+SELECT 'Sports', NULL FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Sports');
+
+INSERT INTO categories (name, parent_id)
+SELECT 'Jewellery', NULL FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Jewellery');
+
+INSERT INTO categories (name, parent_id)
+SELECT 'Health & Wellness', NULL FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Health & Wellness');
+
+INSERT INTO categories (name, parent_id)
+SELECT 'Automotive', NULL FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Automotive');
+
+INSERT INTO categories (name, parent_id)
+SELECT 'Pet Supplies', NULL FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Pet Supplies');
+
 DROP TEMPORARY TABLE IF EXISTS seed_products;
 CREATE TEMPORARY TABLE seed_products (
   name VARCHAR(255), category VARCHAR(100), price DECIMAL(10,2), mrp DECIMAL(10,2),
@@ -86,7 +118,31 @@ INSERT INTO seed_products (name, category, price, mrp, stock, image1, image2, im
   ('LED Table Lamp', 'Home & Kitchen', 799, 1299, 55, '/products/table-lamp.svg', '/products/table-lamp-2.svg', '/products/table-lamp-3.svg', 'Dimmable LED desk lamp with three colour modes and a flexible neck, easy on the eyes.'),
   ('Cotton Bedsheet Set', 'Home & Kitchen', 1199, 1899, 33, '/products/bedsheet.svg', '/products/bedsheet-2.svg', '/products/bedsheet-3.svg', 'Double bedsheet with two pillow covers in soft, breathable 144 thread count cotton.'),
   ('Cushioned Accent Chair', 'Home & Kitchen', 6499, 8999, 0, '/products/home-kitchen-chair.png', '/products/home-kitchen-chair-2.png', '/products/home-kitchen-chair-3.png', 'Comfortable accent chair with a padded seat and solid wooden legs. Currently out of stock.'),
-  ('Indoor Plant with Pot', 'Home & Kitchen', 399, 699, 70, '/products/plant.png', '/products/plant-2.png', '/products/plant-3.png', 'Low-maintenance indoor plant in a ceramic pot. Brightens any desk or shelf.');
+  ('Indoor Plant with Pot', 'Home & Kitchen', 399, 699, 70, '/products/plant.png', '/products/plant-2.png', '/products/plant-3.png', 'Low-maintenance indoor plant in a ceramic pot. Brightens any desk or shelf.'),
+  ('Premium Basmati Rice 5kg', 'Groceries', 749, 999, 60, '/products/rice-basmati.svg', '/products/rice-basmati-2.svg', '/products/rice-basmati-3.svg', 'Aged long-grain basmati rice that cooks fluffy and aromatic. 5 kg family pack.'),
+  ('Cold Pressed Olive Oil 1L', 'Groceries', 899, 1299, 35, '/products/olive-oil.svg', '/products/olive-oil-2.svg', '/products/olive-oil-3.svg', 'Extra virgin olive oil, cold pressed for a rich flavour. Ideal for salads and light cooking.'),
+  ('Mixed Dry Fruits Pack 500g', 'Groceries', 649, 899, 45, '/products/dry-fruits.svg', '/products/dry-fruits-2.svg', '/products/dry-fruits-3.svg', 'Almonds, cashews, raisins and walnuts in one fresh, resealable pack.'),
+  ('Learn Java the Easy Way', 'Books', 499, 799, 40, '/products/book-java.svg', '/products/book-java-2.svg', '/products/book-java-3.svg', 'Beginner friendly guide to Java with clear examples and practice exercises.'),
+  ('The Quiet Mountain (Novel)', 'Books', 299, 449, 30, '/products/book-novel.svg', '/products/book-novel-2.svg', '/products/book-novel-3.svg', 'A heartfelt story of friendship and second chances set in the hills.'),
+  ('Habits That Stick', 'Books', 349, 499, 50, '/products/book-habits.svg', '/products/book-habits-2.svg', '/products/book-habits-3.svg', 'Practical self-help book on building small routines that last.'),
+  ('Colourful Building Blocks 120 pcs', 'Toys & Games', 899, 1399, 40, '/products/blocks.svg', '/products/blocks-2.svg', '/products/blocks-3.svg', 'Bright, child-safe blocks that build creativity and motor skills. Ages 3+.'),
+  ('Remote Control Racing Car', 'Toys & Games', 1299, 1999, 22, '/products/rc-car.svg', '/products/rc-car-2.svg', '/products/rc-car-3.svg', 'Rechargeable RC car with a fast motor, sturdy wheels and a long-range remote.'),
+  ('Soft Teddy Bear 60cm', 'Toys & Games', 799, 1299, 4, '/products/teddy-bear.svg', '/products/teddy-bear-2.svg', '/products/teddy-bear-3.svg', 'Super soft and huggable plush teddy bear. A perfect gift. Only a few left.'),
+  ('Kashmir Willow Cricket Bat', 'Sports', 1899, 2799, 15, '/products/cricket-bat.svg', '/products/cricket-bat-2.svg', '/products/cricket-bat-3.svg', 'Well balanced Kashmir willow bat with a comfortable grip for tennis ball and practice.'),
+  ('Anti-Slip Yoga Mat 6mm', 'Sports', 699, 1199, 70, '/products/yoga-mat.svg', '/products/yoga-mat-2.svg', '/products/yoga-mat-3.svg', 'Cushioned, anti-slip mat for yoga, stretching and home workouts.'),
+  ('Size 5 Training Football', 'Sports', 799, 1299, 38, '/products/football.svg', '/products/football-2.svg', '/products/football-3.svg', 'Durable stitched football with good bounce for everyday play and practice.'),
+  ('Gold Plated Necklace', 'Jewellery', 1499, 2499, 20, '/products/gold-necklace.svg', '/products/gold-necklace-2.svg', '/products/gold-necklace-3.svg', 'Elegant gold plated chain with a ruby coloured pendant for festive and daily wear.'),
+  ('Silver Hoop Earrings', 'Jewellery', 799, 1399, 35, '/products/silver-earrings.svg', '/products/silver-earrings-2.svg', '/products/silver-earrings-3.svg', 'Lightweight sterling-look hoops that go with every outfit.'),
+  ('Crystal Solitaire Ring', 'Jewellery', 999, 1799, 0, '/products/gem-ring.svg', '/products/gem-ring-2.svg', '/products/gem-ring-3.svg', 'Gold toned ring with a sparkling blue crystal. Currently out of stock.'),
+  ('Vitamin C 1000mg Tablets', 'Health & Wellness', 399, 699, 90, '/products/vitamin-c.svg', '/products/vitamin-c-2.svg', '/products/vitamin-c-3.svg', 'Daily vitamin C tablets to support immunity. 60 tablet bottle.'),
+  ('Digital Thermometer', 'Health & Wellness', 299, 499, 65, '/products/thermometer.svg', '/products/thermometer-2.svg', '/products/thermometer-3.svg', 'Fast, accurate digital thermometer with a clear display and beep alert.'),
+  ('Whey Protein 1kg Chocolate', 'Health & Wellness', 2299, 3299, 18, '/products/protein.svg', '/products/protein-2.svg', '/products/protein-3.svg', 'Whey protein with 24 g protein per serving and a smooth chocolate taste.'),
+  ('Portable Tyre Inflator', 'Automotive', 1799, 2799, 25, '/products/tyre-inflator.svg', '/products/tyre-inflator-2.svg', '/products/tyre-inflator-3.svg', 'Compact 12V air compressor with digital pressure display and auto shut-off.'),
+  ('Car Dashboard Phone Holder', 'Automotive', 499, 899, 75, '/products/phone-holder.svg', '/products/phone-holder-2.svg', '/products/phone-holder-3.svg', 'Sturdy adjustable phone mount with a strong grip for dashboard or windshield.'),
+  ('Full HD Dash Camera', 'Automotive', 3299, 4999, 12, '/products/dash-cam.svg', '/products/dash-cam-2.svg', '/products/dash-cam-3.svg', '1080p dash cam with night vision, loop recording and a wide angle lens.'),
+  ('Dry Dog Food 3kg', 'Pet Supplies', 999, 1399, 40, '/products/dog-food.svg', '/products/dog-food-2.svg', '/products/dog-food-3.svg', 'Complete and balanced dry food for adult dogs with real chicken.'),
+  ('Cat Scratching Post', 'Pet Supplies', 1199, 1799, 16, '/products/scratch-post.svg', '/products/scratch-post-2.svg', '/products/scratch-post-3.svg', 'Tall sisal scratching post with a stable base and a cosy top perch.'),
+  ('Stainless Steel Pet Bowl', 'Pet Supplies', 349, 599, 3, '/products/pet-bowl.svg', '/products/pet-bowl-2.svg', '/products/pet-bowl-3.svg', 'Non-slip, easy-clean feeding bowl for dogs and cats. Limited stock.');
 
 INSERT INTO products (name, description, price, mrp, stock, seller_id, active, created_at, category_id)
 SELECT s.name, s.description, s.price, s.mrp, s.stock, @seller_id, 1, NOW(),
