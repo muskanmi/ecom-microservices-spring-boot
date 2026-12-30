@@ -163,7 +163,7 @@ or a one-time code sent by email, and get 8 single-use backup codes at setup.
 
 ## Demo data for a seller
 
-`database/seed-seller-demo.sql` creates an approved shop with 21 products (3 pictures each,
+`database/seed-seller-demo.sql` creates an approved shop with 45 products across all 14 storefront categories (3 pictures each,
 low and out-of-stock items included) for a registered seller email. It is safe to re-run:
 
 ```
