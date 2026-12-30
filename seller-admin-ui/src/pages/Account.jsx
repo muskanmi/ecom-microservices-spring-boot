@@ -72,7 +72,7 @@ function Account() {
   ======================================== */
 
   const [avatarUploading, setAvatarUploading] = useState(false);
-  const [avatarVersion, setAvatarVersion] = useState(Date.now());
+  const [avatarVersion, setAvatarVersion] = useState(() => Date.now());
 
   /* ========================================
      LOAD ACCOUNT

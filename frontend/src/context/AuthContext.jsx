@@ -8,11 +8,16 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const logout = () => {
+    localStorage.removeItem("token");
+    setToken(null);
+    setUser(null);
+  };
+
   useEffect(() => {
     if (token) {
       // Keep route guards waiting while the profile loads; otherwise a fresh
       // login briefly looks "logged out" and bounces back to /login.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(true);
       currentUser(token)
         .then((response) => {
@@ -27,17 +32,12 @@ export const AuthProvider = ({ children }) => {
     } else {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const login = (newToken) => {
     localStorage.setItem("token", newToken);
     setToken(newToken);
-  };
-
-  const logout = () => {
-    localStorage.removeItem("token");
-    setToken(null);
-    setUser(null);
   };
 
   return (

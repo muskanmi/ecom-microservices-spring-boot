@@ -91,6 +91,9 @@ jobs:
       - name: Install
         working-directory: ${{ matrix.app }}
         run: npm ci
+      - name: Lint
+        working-directory: ${{ matrix.app }}
+        run: npm run lint
       - name: Build
         working-directory: ${{ matrix.app }}
         env:
