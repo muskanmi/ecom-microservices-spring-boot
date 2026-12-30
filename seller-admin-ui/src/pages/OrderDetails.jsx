@@ -20,24 +20,6 @@ function formatCurrency(value) {
   }).format(amount);
 }
 
-function formatDate(value) {
-  if (!value) {
-    return "—";
-  }
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return String(value);
-  }
-
-  return date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 function formatDateTime(value) {
   if (!value) {
     return "—";
@@ -170,7 +152,7 @@ function OrderDetails() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const [status, setStatus] = useState("PENDING_PAYMENT");
+  const [, setStatus] = useState("PENDING_PAYMENT");
   const [paymentStatus, setPaymentStatus] = useState("PENDING");
 
   const [shipping, setShipping] = useState({

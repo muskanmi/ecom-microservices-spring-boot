@@ -55,10 +55,6 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
 
-  useEffect(() => {
-    fetchProfile();
-  }, []);
-
   const fetchProfile = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -75,6 +71,10 @@ export default function ProfilePage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchProfile();
+  }, []);
 
   const handleAvatarUpload = async (event) => {
     const file = event.target.files?.[0];

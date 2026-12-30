@@ -147,6 +147,29 @@ API docs: every service exposes Swagger UI at `/swagger-ui.html` on its own port
 CI (`.github/workflows/ci.yml`) builds and tests every service against a real
 MySQL container, builds all three UIs and validates the compose file.
 
+## Two-factor authentication
+
+Every account (customer, seller, platform admin) is asked for a second step after
+the password. Users choose an authenticator app (TOTP, RFC 6238, shown as a QR code)
+or a one-time code sent by email, and get 8 single-use backup codes at setup.
+
+- Login returns an opaque, short-lived challenge token (never a JWT), so the gateway
+  cannot accept it as a session. OTPs and backup codes are stored hashed; the TOTP
+  secret is encrypted with AES-GCM. Challenges allow 5 attempts and expire in 10 minutes.
+- Email codes go through the notification service (Gmail SMTP: `MAIL_USERNAME`,
+  `MAIL_PASSWORD` = a Gmail App Password).
+- `MFA_ENFORCED` (default `true`) turns the requirement on or off. Optional `MFA_ENCRYPTION_KEY`
+  overrides the key used for TOTP secrets (falls back to `JWT_SECRET`).
+
+## Demo data for a seller
+
+`database/seed-seller-demo.sql` creates an approved shop with 21 products (3 pictures each,
+low and out-of-stock items included) for a registered seller email. It is safe to re-run:
+
+```
+docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < database/seed-seller-demo.sql
+```
+
 ## Product image storage (S3)
 
 Seller uploads go to an **S3-compatible bucket**, never to the service's own disk, so

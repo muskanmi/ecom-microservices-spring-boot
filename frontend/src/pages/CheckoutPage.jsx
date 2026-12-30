@@ -171,7 +171,7 @@ export default function CheckoutPage() {
 
             orderId = null;
           }
-        } catch (existingOrderError) {
+        } catch {
           /*
            * The stored order no longer exists or cannot be
            * accessed by this user.

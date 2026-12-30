@@ -58,30 +58,6 @@ function getProductImages(product) {
   return product.images;
 }
 
-function StockBadge({ stock }) {
-  if (stock <= 0) {
-    return (
-      <span className="inline-flex whitespace-nowrap border border-[#E5C6C0] bg-[#FBF0EE] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#985F55]">
-        Out of Stock
-      </span>
-    );
-  }
-
-  if (stock <= 10) {
-    return (
-      <span className="inline-flex whitespace-nowrap border border-[#E6D7B8] bg-[#F9F3E5] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#8A744B]">
-        Low Stock
-      </span>
-    );
-  }
-
-  return (
-    <span className="inline-flex whitespace-nowrap border border-[#C9DCCB] bg-[#EEF5EE] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#55745A]">
-      In Stock
-    </span>
-  );
-}
-
 function ProductStatusBadge({ active }) {
   if (active === false) {
     return (

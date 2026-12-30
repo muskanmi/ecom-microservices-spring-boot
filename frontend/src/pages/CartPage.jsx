@@ -20,7 +20,7 @@ import { removeCartItem, updateCartItem } from "../api/cartApi";
 import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 import { useWishlist } from "../context/WishlistContext";
-import { addToWishlist, removeFromWishlist } from "../api/wishlistApi";
+import { addToWishlist } from "../api/wishlistApi";
 
 
 const CartPage = () => {

@@ -1880,7 +1880,7 @@ const DashboardPage = () => {
       }),
     [],
   );
-  const greeting = useMemo(getGreeting, []);
+  const greeting = useMemo(() => getGreeting(), []);
 
   /* -------------------------------- handlers ------------------------------- */
 
